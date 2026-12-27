@@ -5,16 +5,36 @@ const api = axios.create({
   timeout: 8000,
 });
 
+export async function getHealth(signal) {
+  const { data } = await api.get('/health', { signal, timeout: 70000 });
+  if (data?.status !== 'ok') {
+    const error = new Error('The live match server is still starting');
+    error.response = { status: 503 };
+    throw error;
+  }
+  return data;
+}
+
 export async function getMatches(signal) {
   const { data } = await api.get('/matches', { signal });
-  return data.matches ?? [];
+  if (!Array.isArray(data?.matches)) {
+    const error = new Error('The live match server returned an incomplete response');
+    error.response = { status: 503 };
+    throw error;
+  }
+  return data.matches;
 }
 
 export async function getBalls(matchId, since = 0, signal) {
   const { data } = await api.get(`/matches/${encodeURIComponent(matchId)}/balls`, {
     params: { since }, signal,
   });
-  return data.balls ?? [];
+  if (!Array.isArray(data?.balls)) {
+    const error = new Error('The live match server returned an incomplete replay');
+    error.response = { status: 503 };
+    throw error;
+  }
+  return data.balls;
 }
 
 export async function getLeaderboard(matchId, signal) {

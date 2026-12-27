@@ -32,9 +32,16 @@ function Header({ connection, user, onAccountClick }) {
   );
 }
 
-function LoadingState() {
+function LoadingState({ wakingUp }) {
   return (
     <main className="page-shell" aria-label="Loading live match">
+      <div className="loading-connect-note" role="status" aria-live="polite">
+        <Activity size={16} className={wakingUp ? 'loading-connect-note__icon loading-connect-note__icon--active' : 'loading-connect-note__icon'} />
+        <div>
+          <strong>{wakingUp ? 'Waking up the live match server' : 'Connecting to the live match server'}</strong>
+          <p>{wakingUp ? 'Render’s free server can take about 30–60 seconds to wake. We’re retrying automatically.' : 'Getting the latest score and ball-by-ball feed.'}</p>
+        </div>
+      </div>
       <div className="loading-banner"><span className="skeleton skeleton--short" /><span className="skeleton skeleton--long" /></div>
       <div className="score-skeleton panel"><span className="skeleton skeleton--medium" /><span className="skeleton skeleton--score" /><span className="skeleton skeleton--medium" /></div>
       <div className="content-grid"><div className="panel feed-skeleton"><span className="skeleton skeleton--medium" /><span className="skeleton" /><span className="skeleton" /><span className="skeleton" /></div><div className="panel side-skeleton"><span className="skeleton skeleton--medium" /><span className="skeleton" /></div></div>
@@ -70,12 +77,12 @@ function EmptyState() {
 }
 
 function LiveMatch() {
-  const { match, balls, leaderboard, chatMessages, commentary, scoreboard, loading, error, connection, retry } = useLiveMatch('demo');
+  const { match, balls, leaderboard, chatMessages, commentary, scoreboard, loading, error, connection, wakingUp, retry } = useLiveMatch('demo');
   const { session, signOut } = useAuth();
   const [authOpen, setAuthOpen] = useState(false);
   const handleAccountClick = () => session ? signOut() : setAuthOpen(true);
 
-  if (loading) return <><Header connection="connecting" user={session?.user} onAccountClick={handleAccountClick} /><LoadingState /></>;
+  if (loading) return <><Header connection="connecting" user={session?.user} onAccountClick={handleAccountClick} /><LoadingState wakingUp={wakingUp} /></>;
   if (error && !match) return <><Header connection="offline" user={session?.user} onAccountClick={handleAccountClick} /><ErrorState message={error} retry={retry} /></>;
   if (!match || !scoreboard) return <><Header connection={connection} user={session?.user} onAccountClick={handleAccountClick} /><EmptyState /></>;
 
@@ -84,6 +91,7 @@ function LiveMatch() {
   return (
     <>
       <Header connection={connection} user={session?.user} onAccountClick={handleAccountClick} />
+      {wakingUp && connection !== 'connected' && <div className="waking-notice" role="status" aria-live="polite"><Activity size={14} /><span>Waking the live server and reconnecting. This can take about 30–60 seconds on Render’s free tier.</span></div>}
       <main className="page-shell" id="match">
         <section className="intro-row">
           <div>

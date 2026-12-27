@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { getBalls, getLeaderboard, getMatchSocketUrl, getMatches } from '../services/matchApi.js';
+import { getBalls, getHealth, getLeaderboard, getMatchSocketUrl, getMatches } from '../services/matchApi.js';
+import { retryRequest } from '../services/retryRequest.js';
 
 function mergeBySequence(previous, incoming) {
   const bySequence = new Map(previous.map((ball) => [ball.seq, ball]));
@@ -35,6 +36,7 @@ export function useLiveMatch(matchId = 'demo') {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [connection, setConnection] = useState('connecting');
+  const [wakingUp, setWakingUp] = useState(false);
   const [retryKey, setRetryKey] = useState(0);
   const lastSequence = useRef(0);
   const matchRef = useRef(null);
@@ -49,9 +51,17 @@ export function useLiveMatch(matchId = 'demo') {
     let disposed = false;
     let socket;
     let reconnectTimer;
+    let slowConnectionTimer;
     let matchRefreshPromise = null;
     let reconnectDelay = 700;
     let retryCount = 0;
+
+    const armSlowConnectionHint = () => {
+      window.clearTimeout(slowConnectionTimer);
+      slowConnectionTimer = window.setTimeout(() => {
+        if (!disposed) setWakingUp(true);
+      }, 5000);
+    };
 
     const addBalls = (incoming) => {
       if (!incoming.length) return;
@@ -62,10 +72,18 @@ export function useLiveMatch(matchId = 'demo') {
     const connect = () => {
       if (disposed) return;
       setConnection(retryCount ? 'reconnecting' : 'connecting');
+      armSlowConnectionHint();
       socket = new WebSocket(getMatchSocketUrl(matchId, lastSequence.current));
+      const activeSocket = socket;
+      const connectTimeout = window.setTimeout(() => {
+        if (activeSocket.readyState === WebSocket.CONNECTING) activeSocket.close();
+      }, 12000);
 
       socket.addEventListener('open', () => {
         if (disposed) return;
+        window.clearTimeout(connectTimeout);
+        window.clearTimeout(slowConnectionTimer);
+        setWakingUp(false);
         reconnectDelay = 700;
         retryCount = 0;
         setConnection('connected');
@@ -110,6 +128,7 @@ export function useLiveMatch(matchId = 'demo') {
         if (!disposed) setConnection('reconnecting');
       });
       socket.addEventListener('close', () => {
+        window.clearTimeout(connectTimeout);
         if (disposed) return;
         setConnection('reconnecting');
         retryCount += 1;
@@ -122,17 +141,22 @@ export function useLiveMatch(matchId = 'demo') {
       try {
         setLoading(true);
         setError('');
-        const matches = await getMatches(controller.signal);
+        setWakingUp(false);
+        armSlowConnectionHint();
+        await retryRequest(() => getHealth(controller.signal), { attempts: 3, signal: controller.signal });
+        const matches = await retryRequest(() => getMatches(controller.signal), { attempts: 3, signal: controller.signal });
         if (disposed) return;
         const selectedMatch = matches.find((item) => item.id === matchId);
         if (!selectedMatch) {
+          window.clearTimeout(slowConnectionTimer);
           setMatch(null);
           setLoading(false);
+          setWakingUp(false);
           return;
         }
         matchRef.current = selectedMatch;
         setMatch(selectedMatch);
-        const history = await getBalls(matchId, 0, controller.signal);
+        const history = await retryRequest(() => getBalls(matchId, 0, controller.signal), { attempts: 3, signal: controller.signal });
         if (disposed) return;
         addBalls(history);
         const lastCommentary = [...history].reverse().find((ball) => ball.commentary);
@@ -144,9 +168,11 @@ export function useLiveMatch(matchId = 'demo') {
         connect();
       } catch (requestError) {
         if (disposed || requestError.name === 'CanceledError' || requestError.name === 'AbortError') return;
-        setError(requestError.response?.data?.error || 'Could not load this match. Check your connection and try again.');
+        window.clearTimeout(slowConnectionTimer);
+        setError(requestError.response?.data?.error || 'The live match server did not respond yet. Render’s free service may still be waking up; try again in a moment.');
         setLoading(false);
         setConnection('offline');
+        setWakingUp(false);
       }
     }
 
@@ -155,6 +181,7 @@ export function useLiveMatch(matchId = 'demo') {
       disposed = true;
       controller.abort();
       window.clearTimeout(reconnectTimer);
+      window.clearTimeout(slowConnectionTimer);
       socket?.close();
     };
   }, [matchId, retryKey]);
@@ -176,6 +203,7 @@ export function useLiveMatch(matchId = 'demo') {
     loading,
     error,
     connection,
+    wakingUp,
     retry: () => setRetryKey((value) => value + 1),
   };
 }

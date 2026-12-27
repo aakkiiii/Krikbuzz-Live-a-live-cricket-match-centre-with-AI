@@ -2,7 +2,7 @@ services:
   - type: web
     name: krikbuzz-live-api
     runtime: node
-    plan: 0.5c-512mb
+    plan: free
     numInstances: 1
     buildCommand: npm ci
     startCommand: npm --workspace server start

@@ -24,3 +24,7 @@ Each development server runs in its own terminal. Copy `server/.env.example` to 
 ## Delivery status
 
 Phases 1–8 are implemented. Phase 9 deployment configuration and smoke checks are prepared; live deployment verification needs the project’s Vercel, Render, and MongoDB Atlas accounts. See [the implementation plan](docs/implementation-plan.md), [architecture](docs/architecture.md), and [deployment guide](docs/deployment.md).
+
+## Hackathon hosting note
+
+The backend is configured for Render’s free web service plan. A free service can sleep after 15 minutes without inbound traffic, and its first request after idle may take about 30–60 seconds while it wakes. During judging, arrange a request to `/api/health` every 10–14 minutes to keep it warm. Continuous pings consume Render free instance hours, so limit them to the judging window. See [Render’s free service limits](https://render.com/docs/free).

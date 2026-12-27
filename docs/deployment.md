@@ -2,14 +2,20 @@
 
 ## Vercel frontend
 
-1. Import the repository into Vercel and leave the project root at the repository root. `vercel.json` runs the client workspace build and publishes `client/dist` with an SPA fallback.
+1. The Vercel project `krikbuzz-live` is connected to the GitHub repository on the `master` production branch. Keep its project root at the repository root. `vercel.json` runs the client workspace build and publishes `client/dist` with an SPA fallback.
 2. Add `VITE_API_URL=https://<your-render-service>.onrender.com/api` to the Vercel project for Production and Preview as needed.
 3. Deploy the frontend, then set Render's `FRONTEND_ORIGIN` to the exact Vercel origin, such as `https://krikbuzz-live.vercel.app` (no path or trailing slash).
 4. Redeploy the frontend after changing `VITE_API_URL`, because Vite embeds it in the build.
 
 ## Render API
 
-The repository-root `render.yaml` defines a Node web service. Render installs from the root npm workspace lockfile, starts `server`, and checks `/api/health`. It uses one always-on instance so the in-process simulator can keep ticking; the MongoDB lease protects against a second process taking over the same demo match.
+The repository-root `render.yaml` defines one Node web service on `plan: free`. Render installs from the root npm workspace lockfile, starts `server`, and checks `/api/health`. The MongoDB lease protects against a second process taking over the same demo match.
+
+### Free-tier cold starts
+
+Render can spin a free web service down after 15 minutes without inbound HTTP or WebSocket traffic. Its next request starts the service; Render says this takes about one minute. The client waits through a long health check, retries transient health/match/replay failures, and shows a friendly waking/reconnecting message instead of failing on the first slow response.
+
+For a hackathon judging window, arrange an external request to `https://<your-render-service>.onrender.com/api/health` every 10–14 minutes. That keeps the service below Render’s 15-minute idle threshold, but consumes free instance hours. Limit this to judging; Render includes 750 free instance hours per workspace each month, and a continuous keepalive can use most of that allowance. See [Render free instance limits](https://render.com/docs/free) and [Render’s cold-start FAQ](https://render.com/docs/faq#why-is-my-free-service-sometimes-slow-to-respond).
 
 Provide these environment values when syncing the Blueprint:
 
@@ -31,4 +37,4 @@ SMOKE_API_URL=https://<your-render-service>.onrender.com/api node scripts/deploy
 
 It checks health, demo match visibility, ordered REST replay, auth rejection without a bearer token, and receipt of the next increasing WebSocket ball. To also check a real login, set `SMOKE_EMAIL` and `SMOKE_PASSWORD` for an existing fan account. The script does not create accounts or write chat messages.
 
-The automated integration suite can be run before deployment with `npm test`; the frontend production build is `npm run build`. The smoke check requires deployed services and is not run as part of the local test suite.
+The automated integration suite can be run before deployment with `npm test`; the frontend production build is `npm run build`. The smoke check requires deployed services and is not run as part of the local test suite. The Vercel config builds `client/dist` and rewrites SPA routes to `/index.html`; keep secrets only in server-side Render environment variables and never in the Vite client environment.
