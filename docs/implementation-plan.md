@@ -23,12 +23,20 @@
 - Added request validation, bcrypt password hashing, JWT issuance, and error handling.
 - Supertest coverage currently passes for health, signup, duplicate/invalid signup, and login.
 
-## Phase 3 — Match API and ball simulator
+## Phase 3 — Match API and ball simulator (complete)
 
 - Define match and ball persistence, including atomic increasing sequence allocation.
 - Implement match listing and ordered ball-history reads.
 - Implement a demo simulator that creates persisted balls at intervals no longer than three seconds.
 - Calculate legal balls, runs, wickets, overs, and run rate from delivery data.
+
+### Phase 3 progress
+
+- Added the demo match and ball models with a unique `(matchId, seq)` index.
+- Added match listing, sequence-based ball replay, and admin-only simulator control.
+- Added atomic per-match sequence allocation and persistence-before-event semantics.
+- Added an automatic indefinitely running demo simulator with a 2.5 second target tick interval.
+- Added tests for scoreboard math, API replay ordering, role enforcement, sequence allocation, and simulator persistence.
 
 ## Phase 4 — WebSocket and replay
 

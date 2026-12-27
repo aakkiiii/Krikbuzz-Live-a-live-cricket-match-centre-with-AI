@@ -36,6 +36,7 @@ The frontend and backend remain separate npm workspaces and deploy independently
 5. Gemini calls run outside the critical ball persistence/broadcast path. Commentary is an asynchronous enrichment event.
 6. AI answers use retrieved match records only and state when the stored data cannot answer a question.
 7. Server-side authorization is authoritative for admin operations, prediction ownership, and chat rate limits.
+8. Ball sequence values are allocated with an atomic match document increment. Ball history is queried by `seq` and sorted ascending; sequence gaps after a failed insert are valid and never reused.
 
 ## HTTP contract inventory
 
