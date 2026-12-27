@@ -76,6 +76,64 @@ function EmptyState() {
   );
 }
 
+function BroadcastHero({ match, scoreboard, connection, lastBall }) {
+  const delivery = lastBall
+    ? lastBall.wicket
+      ? 'WICKET'
+      : lastBall.extraType === 'wide'
+        ? 'WIDE'
+        : lastBall.extraType === 'no-ball'
+          ? 'NO-BALL'
+          : `${(lastBall.runs ?? 0) + (lastBall.extraRuns ?? 0)} RUN${(lastBall.runs ?? 0) + (lastBall.extraRuns ?? 0) === 1 ? '' : 'S'}`
+    : 'FIRST BALL SOON';
+
+  return (
+    <section className="broadcast-hero" aria-label="Live cricket broadcast">
+      <img
+        className="broadcast-hero__photo"
+        src="/images/night-cricket-stadium.jpg"
+        alt="A packed cricket stadium under floodlights at night"
+        fetchPriority="high"
+      />
+      <div className="broadcast-hero__shade" aria-hidden="true" />
+      <div className="broadcast-hero__light-sweep" aria-hidden="true" />
+      <span className="broadcast-hero__orbit" aria-hidden="true" />
+
+      <div className="broadcast-hero__content">
+        <div className="broadcast-hero__copy">
+          <span className="eyebrow broadcast-hero__kicker"><span className="live-beacon" /> NIGHT MATCH · LIVE COVERAGE</span>
+          <h1>Every ball.<br /><em>Under the lights.</em></h1>
+          <p>Feel the crowd rise. Catch every moment as it happens.</p>
+          <div className="broadcast-hero__location"><span /> {match.title}</div>
+        </div>
+
+        <aside className="broadcast-hud" aria-label="Live match snapshot">
+          <div className="broadcast-hud__top">
+            <span><i /> {connection === 'connected' ? 'ON AIR' : connection === 'connecting' ? 'CONNECTING' : connection === 'offline' ? 'OFFLINE' : 'RECONNECTING'}</span>
+            <small>KRK / LIVE</small>
+          </div>
+          <div className="broadcast-hud__teams"><strong>{match.homeTeam}</strong><span>VS</span><strong>{match.awayTeam}</strong></div>
+          <div className="broadcast-hud__score">
+            <strong>{scoreboard.runs}<span>/</span>{scoreboard.wickets}</strong>
+            <span>{scoreboard.overs} overs</span>
+          </div>
+          <div className="broadcast-hud__bottom">
+            <span className="broadcast-hud__delivery"><i aria-hidden="true" /> {delivery}</span>
+            <span>RR {scoreboard.runRate.toFixed(2)}</span>
+          </div>
+        </aside>
+      </div>
+
+      <a
+        className="broadcast-hero__credit"
+        href="https://unsplash.com/photos/a-cricket-stadium-is-filled-with-spectators-at-night-uplPFLDsn84"
+        target="_blank"
+        rel="noreferrer"
+      >Photo: Zoshua Colah / Unsplash</a>
+    </section>
+  );
+}
+
 function LiveMatch() {
   const { match, balls, leaderboard, chatMessages, commentary, scoreboard, loading, error, connection, wakingUp, retry } = useLiveMatch('demo');
   const { session, signOut } = useAuth();
@@ -93,14 +151,7 @@ function LiveMatch() {
       <Header connection={connection} user={session?.user} onAccountClick={handleAccountClick} />
       {wakingUp && connection !== 'connected' && <div className="waking-notice" role="status" aria-live="polite"><Activity size={14} /><span>Waking the live server and reconnecting. This can take about 30–60 seconds on Render’s free tier.</span></div>}
       <main className="page-shell" id="match">
-        <section className="intro-row">
-          <div>
-            <span className="eyebrow intro-kicker"><span className="live-beacon" /> CRICKET, WITHOUT THE WAIT</span>
-            <h1>The game moves.<br /><em>We keep you close.</em></h1>
-            <p>Every delivery, every turning point — right here, right now.</p>
-          </div>
-          <div className="broadcast-stamp"><span className="broadcast-stamp__ring"><Activity size={18} /></span><span>REAL-TIME<br /><b>MATCH DATA</b></span></div>
-        </section>
+        <BroadcastHero match={match} scoreboard={scoreboard} connection={connection} lastBall={lastBall} />
 
         {error && <div className="inline-alert" role="status"><WifiOff size={15} /> {error} <button type="button" onClick={retry}>Retry sync <ArrowRight size={13} /></button></div>}
 
