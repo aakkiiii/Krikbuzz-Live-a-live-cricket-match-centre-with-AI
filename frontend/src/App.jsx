@@ -134,6 +134,77 @@ function BroadcastHero({ match, scoreboard, connection, lastBall }) {
   );
 }
 
+function describeNewsBall(ball) {
+  const over = (ball.over ?? 0) + 1;
+  const delivery = ball.delivery ?? 1;
+  const totalRuns = (ball.runs ?? 0) + (ball.extraRuns ?? 0);
+
+  if (ball.wicket) return `Wicket on ${over}.${delivery}; the innings turns again.`;
+  if (ball.extraType === 'wide') return `Wide in over ${over}; an extra added to the total.`;
+  if (ball.extraType === 'no-ball') return `No-ball in over ${over}; the batting side gets an extra.`;
+  if (totalRuns === 6) return `A six in over ${over}.${delivery} lifts the crowd.`;
+  if (totalRuns === 4) return `A boundary in over ${over}.${delivery} finds the rope.`;
+  return `${totalRuns} run${totalRuns === 1 ? '' : 's'} from ${over}.${delivery}.`;
+}
+
+function LatestNews({ match, scoreboard, balls }) {
+  const headlines = [...balls].reverse().slice(0, 6);
+  const battingTeam = match.battingTeam || 'The batting side';
+
+  return (
+    <section className="news-section" aria-labelledby="news-heading">
+      <header className="news-section__header">
+        <div><span className="news-eyebrow">THE MATCH, IN CONTEXT</span><h2 id="news-heading">Latest news</h2></div>
+        <span className="news-live-tag"><i /> UPDATING LIVE</span>
+      </header>
+
+      <div className="news-layout">
+        <section className="news-headlines" aria-label="Latest ball-by-ball headlines">
+          <h3>Latest headlines</h3>
+          {headlines.length ? (
+            <ol>
+              {headlines.map((ball) => (
+                <li key={ball.seq}>
+                  <span className="news-headlines__time">BALL #{ball.seq}</span>
+                  <p>{describeNewsBall(ball)}</p>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p className="news-empty">The first match update will appear here.</p>
+          )}
+        </section>
+
+        <article className="news-feature">
+          <div className="news-feature__image-wrap">
+            <img src="/images/cricket-action.jpg" alt="Cricketers in whites contest a delivery on the field" loading="lazy" />
+            <span className="news-image-label">LIVE MATCH STORY</span>
+          </div>
+          <div className="news-feature__copy">
+            <span className="news-category">INNINGS {match.currentInnings ?? 1} · MATCH CENTRE</span>
+            <h3>{battingTeam} at {scoreboard.runs}/{scoreboard.wickets}</h3>
+            <p>{battingTeam} have reached {scoreboard.runs} for {scoreboard.wickets} after {scoreboard.overs} overs. The current run rate is {scoreboard.runRate.toFixed(2)}.</p>
+            <a className="news-photo-credit" href="https://unsplash.com/photos/a-batsman-plays-a-shot-during-a-cricket-match-N-2sSuPArE8" target="_blank" rel="noreferrer">Photo: Jonathan Borba / Unsplash</a>
+          </div>
+        </article>
+
+        <section className="news-coverage" aria-label="Featured cricket coverage">
+          <h3>Featured coverage</h3>
+          <article className="coverage-card">
+            <img src="/images/cricket-team.jpg" alt="Players set in the field during a cricket match" loading="lazy" />
+            <div><span>PHOTO STORY</span><h4>Every delivery has a story</h4><small>From the first ball to the final over</small></div>
+          </article>
+          <article className="coverage-card">
+            <img src="/images/night-cricket-stadium.jpg" alt="A cricket stadium full of spectators under night lights" loading="lazy" />
+            <div><span>FROM THE STANDS</span><h4>The game under lights</h4><small>Atmosphere from the match centre</small></div>
+          </article>
+          <span className="news-photo-credit news-coverage__credit">Photos: <a href="https://unsplash.com/photos/group-of-person-playing-cricket-ReRVzRPFJzA" target="_blank" rel="noreferrer">Craig Hughes</a> and <a href="https://unsplash.com/photos/a-cricket-stadium-is-filled-with-spectators-at-night-uplPFLDsn84" target="_blank" rel="noreferrer">Zoshua Colah</a> / Unsplash</span>
+        </section>
+      </div>
+    </section>
+  );
+}
+
 function LiveMatch() {
   const { match, balls, leaderboard, chatMessages, commentary, scoreboard, loading, error, connection, wakingUp, retry } = useLiveMatch('demo');
   const { session, signOut } = useAuth();
@@ -156,6 +227,7 @@ function LiveMatch() {
         {error && <div className="inline-alert" role="status"><WifiOff size={15} /> {error} <button type="button" onClick={retry}>Retry sync <ArrowRight size={13} /></button></div>}
 
         <Scoreboard match={match} scoreboard={scoreboard} connection={connection} />
+        <LatestNews match={match} scoreboard={scoreboard} balls={balls} />
 
         <div className="content-grid">
           <BallFeed balls={balls} />
