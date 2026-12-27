@@ -107,11 +107,11 @@
 ## Phase 9 — Integration tests and deployment
 
 - Run API, WebSocket replay, scoring, prediction, chat, and AI-grounding integration coverage.
-- Configure Vercel, Render, and MongoDB Atlas deployment settings and document required secrets.
+- Configure Vercel, Railway, and MongoDB Atlas deployment settings and document required secrets.
 - Verify deployed health, authentication, replay, and realtime flows.
 
 ### Phase 9 progress
 
-- Added Vercel SPA build/routing configuration and a one-instance, always-on Render Blueprint with a health check and secret placeholders.
+- Added Vercel SPA build/routing configuration, Railway backend deployment configuration, and a health check with secret placeholders.
 - Added a deployment guide covering environment variables, Atlas connectivity, and a smoke script for health, match listing, replay, authentication, and WebSocket delivery.
-- The full local integration suite and production build pass. Live deployment verification remains pending because this workspace has no configured Vercel, Render, or Atlas deployment credentials.
+- The full local integration suite and production build pass. Live deployment verification remains pending because this workspace has no configured Vercel, Railway, or Atlas deployment credentials.
