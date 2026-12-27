@@ -7,6 +7,7 @@ A real-time cricket match centre for live scoring, ball replay, predictions, fan
 - `client/` — React, Vite, Tailwind CSS, Axios, and Lucide React.
 - `server/` — Node.js, Express, Mongoose, JWT authentication, and `ws`.
 - `docs/` — architecture decisions and the phased delivery plan.
+- [Deployment guide](docs/deployment.md) — Vercel and Render setup plus a deployed smoke check.
 
 ## Local setup
 
@@ -22,4 +23,4 @@ Each development server runs in its own terminal. Copy `server/.env.example` to 
 
 ## Delivery status
 
-Phases 1–8 are implemented. See [the implementation plan](docs/implementation-plan.md) and [architecture](docs/architecture.md).
+Phases 1–8 are implemented. Phase 9 deployment configuration and smoke checks are prepared; live deployment verification needs the project’s Vercel, Render, and MongoDB Atlas accounts. See [the implementation plan](docs/implementation-plan.md), [architecture](docs/architecture.md), and [deployment guide](docs/deployment.md).
