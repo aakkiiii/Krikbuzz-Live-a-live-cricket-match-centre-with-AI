@@ -40,6 +40,7 @@ export function createDemoSimulator({
   maxOvers = 20,
   maxWickets = 10,
   random = Math.random,
+  clock = () => new Date(),
   ownerId = randomUUID(),
   logger = console,
 } = {}) {
@@ -57,7 +58,7 @@ export function createDemoSimulator({
   let simulatorApi;
 
   async function acquireLease() {
-    const now = new Date();
+    const now = clock();
     const query = MatchModel.findOneAndUpdate(
       {
         _id: 'demo',
@@ -76,7 +77,7 @@ export function createDemoSimulator({
 
   async function refreshLease() {
     if (!running) return;
-    const now = new Date();
+    const now = clock();
     const query = MatchModel.findOneAndUpdate(
       { _id: 'demo', simulatorLeaseOwner: ownerId },
       { $set: { simulatorLeaseUntil: new Date(now.getTime() + leaseMs) } },

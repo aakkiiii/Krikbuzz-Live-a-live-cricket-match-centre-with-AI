@@ -175,6 +175,46 @@ describe('ball persistence and simulator', () => {
     expect(nextBall.seq).toBe(2);
   });
 
+  it('reclaims an abandoned demo lease after its deadline without owner shutdown', async () => {
+    let nowMs = 1_000;
+    const match = { _id: 'demo', simulatorLeaseOwner: null, simulatorLeaseUntil: null };
+    const MatchModel = {
+      async findOneAndUpdate(filter, update) {
+        const requestedOwner = filter.$or?.find((condition) => condition.simulatorLeaseOwner !== undefined)?.simulatorLeaseOwner;
+        const expiry = filter.$or?.find((condition) => condition.simulatorLeaseUntil?.$lte)?.simulatorLeaseUntil.$lte;
+        const currentOwner = match.simulatorLeaseOwner;
+        const ownsLease = requestedOwner === currentOwner;
+        const leaseAvailable = currentOwner == null || !match.simulatorLeaseUntil || match.simulatorLeaseUntil <= expiry;
+        if (!ownsLease && !leaseAvailable) return null;
+        Object.assign(match, update.$set ?? {});
+        return { ...match };
+      },
+      async updateOne(filter, update) {
+        if (match.simulatorLeaseOwner === filter.simulatorLeaseOwner) Object.assign(match, update.$set);
+      },
+    };
+    const create = (ownerId) => createDemoSimulator({
+      MatchModel,
+      ownerId,
+      clock: () => new Date(nowMs),
+      leaseMs: 9000,
+      logger: { error() {} },
+    });
+    const crashedOwner = create('crashed-owner');
+    const replacement = create('replacement-owner');
+
+    expect(await crashedOwner.start()).toBe(true);
+    expect(await replacement.start()).toBe(false);
+    nowMs += 9001;
+    expect(await replacement.start()).toBe(true);
+    expect(match.simulatorLeaseOwner).toBe('replacement-owner');
+
+    await crashedOwner.stop();
+    expect(match.simulatorLeaseOwner).toBe('replacement-owner');
+    await replacement.stop();
+    expect(match.simulatorLeaseOwner).toBeNull();
+  });
+
   it('moves through innings and starts a fresh cycle without resetting global sequence', async () => {
     const history = Array.from({ length: 119 }, (_, index) => ({
       ...ballForCycle(index + 1, 2, 2), seq: index + 1,
