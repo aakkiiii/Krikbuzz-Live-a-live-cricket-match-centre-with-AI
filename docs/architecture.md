@@ -14,7 +14,7 @@ Node.js + Express + ws server (`server/`)
   └─ Mongoose models and MongoDB Atlas
 ```
 
-The client and server remain separate npm workspaces and deploy independently to Vercel and Railway. MongoDB Atlas is the durable source of truth. The WebSocket channel carries updates; it does not replace persisted history or authenticated HTTP commands.
+The client and server remain separate npm workspaces and deploy independently to Vercel and Render. MongoDB Atlas is the durable source of truth. The WebSocket channel carries updates; it does not replace persisted history or authenticated HTTP commands.
 
 ## Backend module boundaries
 

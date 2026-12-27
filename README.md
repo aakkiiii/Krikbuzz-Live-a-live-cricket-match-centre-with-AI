@@ -7,7 +7,7 @@ A real-time cricket match centre for live scoring, ball replay, predictions, fan
 - `client/` — React, Vite, Tailwind CSS, Axios, and Lucide React.
 - `server/` — Node.js, Express, Mongoose, JWT authentication, and `ws`.
 - `docs/` — architecture decisions and the phased delivery plan.
-- [Deployment guide](docs/deployment.md) — Vercel frontend, Railway API, environment setup, and deployed smoke check.
+- [Deployment guide](docs/deployment.md) — Vercel frontend, Render API, environment setup, and deployed smoke check.
 
 ## Local setup
 
@@ -23,8 +23,8 @@ Each development server runs in its own terminal. Copy `server/.env.example` to 
 
 ## Delivery status
 
-Phases 1–8 are implemented. Phase 9 deployment configuration and smoke checks are prepared; live deployment verification needs the project’s Vercel, Railway, and MongoDB Atlas accounts. See [the implementation plan](docs/implementation-plan.md), [architecture](docs/architecture.md), and [deployment guide](docs/deployment.md).
+Phases 1–8 are implemented. Phase 9 deployment configuration and smoke checks are prepared; live deployment verification needs the project’s Vercel, Render, and MongoDB Atlas accounts. See [the implementation plan](docs/implementation-plan.md), [architecture](docs/architecture.md), and [deployment guide](docs/deployment.md).
 
 ## Hackathon hosting
 
-The frontend deploys on Vercel and the Node.js API deploys on Railway using the repository-root `railway.json`. Railway injects `PORT`; the server binds to `0.0.0.0` and exposes `/api/health` for deployment checks. Configure Railway's required environment variables and set Vercel's `VITE_API_URL` to the Railway API URL. See the [deployment guide](docs/deployment.md) for exact values and a smoke check.
+The frontend deploys on Vercel and the Node.js API deploys on Render using the repository-root `render.yaml`. Render injects `PORT`; the server binds to `0.0.0.0` and exposes `/api/health` for deployment checks. Configure the Render environment variables and set Vercel's `VITE_API_URL` to the Render API URL. See the [deployment guide](docs/deployment.md) for exact values and a smoke check.
