@@ -1,0 +1,63 @@
+# Implementation plan
+
+## Phase 1 — Architecture and project setup (current)
+
+- Inspect the workspace and preserve existing code where present.
+- Establish separate frontend and backend npm workspaces.
+- Record architecture boundaries, data invariants, endpoint inventory, and delivery phases.
+- Add minimal app entry points and shared repository hygiene.
+- Review the resulting tree and Git state; do not begin feature modules.
+
+## Phase 2 — Database and authentication
+
+- Define environment validation and MongoDB connection lifecycle.
+- Add Mongoose user model, fan/admin roles, password hashing, JWT issuance, and auth middleware.
+- Implement signup and login with validation and consistent error responses.
+- Add focused auth tests once the request/response contract is available.
+
+## Phase 3 — Match API and ball simulator
+
+- Define match and ball persistence, including atomic increasing sequence allocation.
+- Implement match listing and ordered ball-history reads.
+- Implement a demo simulator that creates persisted balls at intervals no longer than three seconds.
+- Calculate legal balls, runs, wickets, overs, and run rate from delivery data.
+
+## Phase 4 — WebSocket and replay
+
+- Add the `ws` server at `/ws` and match-scoped subscriptions.
+- Replay `seq > since` in ascending order before live delivery.
+- Broadcast only after persistence and cover reconnect/replay ordering with integration tests.
+
+## Phase 5 — Frontend live match interface
+
+- Build responsive match centre, scoreboard, and ball feed.
+- Add connection/reconnection state and REST history catch-up.
+- Provide loading, error, and empty states.
+
+## Phase 6 — Predictions and leaderboard
+
+- Add three run buckets, one prediction per user per over, and lock at over start.
+- Score exact predictions at 10 points, adjacent at 3, and other predictions at 0.
+- Publish leaderboard updates and build the corresponding UI.
+
+## Phase 7 — Fan chat and AI moderation
+
+- Enforce five messages per user per ten-second window on the server.
+- Moderate before persistence/broadcast; abusive messages return HTTP 422.
+- Add realtime chat UI and error handling.
+
+## Phase 8 — AI commentary and Ask the Match
+
+- Generate commentary asynchronously so Gemini latency cannot delay ball broadcasts.
+- Ground answers in retrieved stored match data and avoid unsupported statistics.
+- Add AI loading and failure states in the client.
+
+## Phase 9 — Integration tests and deployment
+
+- Run API, WebSocket replay, scoring, prediction, chat, and AI-grounding integration coverage.
+- Configure Vercel, Render, and MongoDB Atlas deployment settings and document required secrets.
+- Verify deployed health, authentication, replay, and realtime flows.
+
+## Open input
+
+The workspace did not contain the referenced hackathon specification. Before Phase 2 API implementation, add or provide the required request/response examples and error formats so the strict contract can be implemented and tested without assumptions.

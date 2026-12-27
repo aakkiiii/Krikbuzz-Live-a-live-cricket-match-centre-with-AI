@@ -1,0 +1,57 @@
+# Architecture
+
+## System shape
+
+```text
+React + Vite client
+  ├─ REST: authentication, match snapshots/history, predictions, chat, Ask the Match
+  └─ WebSocket: live ball, commentary, chat, prediction, and leaderboard events
+                 │
+Node.js + Express + ws backend
+  ├─ Routes and request validation
+  ├─ Domain services (scoring, replay, predictions, chat, AI)
+  ├─ Demo simulator
+  └─ Mongoose models and MongoDB Atlas
+```
+
+The frontend and backend remain separate npm workspaces and deploy independently to Vercel and Render. MongoDB Atlas is the durable source of truth. The WebSocket channel carries updates; it does not replace persisted history or authenticated HTTP commands.
+
+## Backend module boundaries
+
+- `config/`: environment parsing and database connection.
+- `models/`: users, matches, balls, predictions, and chat messages.
+- `middleware/`: authentication, role checks, validation, and error handling.
+- `routes/`: the required REST contract.
+- `services/`: scoring, ball persistence/replay, prediction settlement, chat moderation, and grounded match Q&A.
+- `simulator/`: the indefinite demo match producer.
+- `websocket/`: connection lifecycle, ordered replay, and event broadcast.
+- `ai/`: Gemini client adapters for moderation, commentary, and Ask the Match.
+
+## Data and event invariants
+
+1. `demo` is the canonical demo match identifier.
+2. Each match owns an increasing ball sequence. A ball is committed before it is broadcast.
+3. On connect or reconnect, the server replays stored balls with sequence greater than `since`, in ascending order, before sending later live events on that connection.
+4. Score state is derived from persisted balls. Legal deliveries alone advance the legal-ball count; wides and no-balls do not. Run rate uses total runs divided by legal overs.
+5. Gemini calls run outside the critical ball persistence/broadcast path. Commentary is an asynchronous enrichment event.
+6. AI answers use retrieved match records only and state when the stored data cannot answer a question.
+7. Server-side authorization is authoritative for admin operations, prediction ownership, and chat rate limits.
+
+## HTTP contract inventory
+
+| Method | Path | Responsibility |
+| --- | --- | --- |
+| GET | `/api/health` | Service readiness |
+| POST | `/api/auth/signup` | Create fan account |
+| POST | `/api/auth/login` | Authenticate and issue JWT |
+| GET | `/api/matches` | List match summaries |
+| GET | `/api/matches/:id/balls?since=<seq>` | Read ordered ball history after a sequence |
+| POST | `/api/matches/:id/predictions` | Submit one over prediction |
+| GET | `/api/matches/:id/leaderboard` | Read standings |
+| POST | `/api/matches/:id/chat` | Submit a moderated chat message |
+| POST | `/api/matches/:id/ask` | Ask a question grounded in stored match data |
+| POST | `/api/matches/:id/simulate` | Admin-only simulator control |
+
+WebSocket endpoint: `/ws?matchId=demo&since=0`.
+
+Payload shapes, status codes, and event envelopes must be taken from the supplied hackathon specification when it is made available. The inventory above records the user-provided paths without inventing wire formats.

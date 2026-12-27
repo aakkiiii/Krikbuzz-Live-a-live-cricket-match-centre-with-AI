@@ -1,0 +1,14 @@
+{
+  "name": "krikbuzz-live",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Real-time cricket match centre",
+  "workspaces": ["frontend", "backend"],
+  "scripts": {
+    "dev:frontend": "npm --workspace frontend run dev",
+    "dev:backend": "npm --workspace backend run dev",
+    "build": "npm --workspace frontend run build",
+    "test": "npm --workspace backend test && npm --workspace frontend test"
+  },
+  "engines": { "node": ">=22" }
+}
