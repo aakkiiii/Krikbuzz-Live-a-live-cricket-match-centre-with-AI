@@ -18,10 +18,8 @@ npm run dev:server
 npm run dev:client
 ```
 
-Each development server runs in its own terminal. Environment variables and service setup will be documented in `.env.example` files as their owning modules are implemented. No secrets belong in source control.
+Each development server runs in its own terminal. Copy `server/.env.example` to `server/.env` and configure MongoDB and JWT values before starting the API. `client/.env.example` shows the optional API URL override. No secrets belong in source control.
 
 ## Delivery status
 
-Phases 1–4 are implemented. See [the implementation plan](docs/implementation-plan.md) and [architecture](docs/architecture.md).
-
-The hackathon specification referenced for exact endpoint payloads was not present in the initial workspace. Its request and response examples are needed before API implementation so the contract is followed exactly.
+Phases 1–5 are implemented. See [the implementation plan](docs/implementation-plan.md) and [architecture](docs/architecture.md).

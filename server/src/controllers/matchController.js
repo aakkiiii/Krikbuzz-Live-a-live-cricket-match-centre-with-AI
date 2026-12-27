@@ -26,6 +26,8 @@ export function createMatchController({ MatchModel = Match, BallModel = Ball, si
           homeTeam: match.homeTeam, awayTeam: match.awayTeam,
           battingTeam: match.battingTeam, bowlingTeam: match.bowlingTeam,
           status: match.status,
+          currentInnings: match.currentInnings,
+          cycle: match.cycle ?? 1,
           scoreboard: calculateScoreboard(balls, match.currentInnings, match.cycle ?? 1),
         };
       }));

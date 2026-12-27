@@ -52,11 +52,19 @@
 - Added real WebSocket integration tests for replay/live ordering, reconnect catch-up, and match isolation.
 - Added a 50-client integration test verifying every client receives every generated ball in ascending order, with duplicate sequences ignored.
 
-## Phase 5 — Frontend live match interface
+## Phase 5 — Frontend live match interface (complete)
 
 - Build responsive match centre, scoreboard, and ball feed.
 - Add connection/reconnection state and REST history catch-up.
 - Provide loading, error, and empty states.
+
+### Phase 5 progress
+
+- Built an animated, responsive match centre with live scoreboard, ball feed, and data-derived match pulse.
+- Added WebSocket subscription, missed-ball replay, duplicate-sequence merging, reconnect backoff, and cycle/innings refresh.
+- Added loading skeletons, offline retry, empty-match state, and reduced-motion support.
+- Verified the desktop and 390px mobile layouts against a temporary mock feed; mobile showed no horizontal overflow or console errors.
+- Client scoreboard unit tests and all server tests pass.
 
 ## Phase 6 — Predictions and leaderboard
 

@@ -1,0 +1,156 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { getBalls, getMatchSocketUrl, getMatches } from '../services/matchApi.js';
+
+function mergeBySequence(previous, incoming) {
+  const bySequence = new Map(previous.map((ball) => [ball.seq, ball]));
+  for (const ball of incoming) {
+    if (Number.isInteger(ball.seq)) bySequence.set(ball.seq, { ...bySequence.get(ball.seq), ...ball });
+  }
+  return [...bySequence.values()].sort((left, right) => left.seq - right.seq).slice(-5000);
+}
+
+export function scoreBalls(balls, innings, cycle) {
+  const current = balls.filter((ball) => (
+    ball.innings === innings && (ball.cycle ?? 1) === (cycle ?? 1)
+  ));
+  const legalBalls = current.filter((ball) => ball.legal).length;
+  const runs = current.reduce((total, ball) => total + (ball.runs ?? 0) + (ball.extraRuns ?? 0), 0);
+  const wickets = current.filter((ball) => ball.wicket).length;
+  return {
+    innings,
+    runs,
+    wickets,
+    legalBalls,
+    overs: `${Math.floor(legalBalls / 6)}.${legalBalls % 6}`,
+    runRate: legalBalls ? Number(((runs * 6) / legalBalls).toFixed(2)) : 0,
+  };
+}
+
+export function useLiveMatch(matchId = 'demo') {
+  const [match, setMatch] = useState(null);
+  const [balls, setBalls] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [connection, setConnection] = useState('connecting');
+  const [retryKey, setRetryKey] = useState(0);
+  const lastSequence = useRef(0);
+  const matchRef = useRef(null);
+
+  const scoreboard = useMemo(() => {
+    if (!match) return null;
+    return scoreBalls(balls, match.currentInnings ?? 1, match.cycle ?? 1);
+  }, [balls, match]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    let disposed = false;
+    let socket;
+    let reconnectTimer;
+    let matchRefreshPromise = null;
+    let reconnectDelay = 700;
+    let retryCount = 0;
+
+    const addBalls = (incoming) => {
+      if (!incoming.length) return;
+      lastSequence.current = Math.max(lastSequence.current, ...incoming.map((ball) => ball.seq ?? 0));
+      setBalls((previous) => mergeBySequence(previous, incoming));
+    };
+
+    const connect = () => {
+      if (disposed) return;
+      setConnection(retryCount ? 'reconnecting' : 'connecting');
+      socket = new WebSocket(getMatchSocketUrl(matchId, lastSequence.current));
+
+      socket.addEventListener('open', () => {
+        if (disposed) return;
+        reconnectDelay = 700;
+        retryCount = 0;
+        setConnection('connected');
+      });
+      socket.addEventListener('message', (event) => {
+        try {
+          const message = JSON.parse(event.data);
+          if (message.type === 'ball') {
+            addBalls([message]);
+            const currentMatch = matchRef.current;
+            if (!matchRefreshPromise && currentMatch && (message.cycle > (currentMatch.cycle ?? 1) || message.innings > (currentMatch.currentInnings ?? 1))) {
+              matchRefreshPromise = getMatches().then((matches) => {
+                if (disposed) return;
+                const updated = matches.find((item) => item.id === matchId);
+                if (updated) {
+                  matchRef.current = updated;
+                  setMatch(updated);
+                }
+              }).catch(() => {}).finally(() => { matchRefreshPromise = null; });
+            }
+          }
+          if (message.type === 'error') setError(message.error || 'Live feed encountered an error.');
+        } catch {
+          setError('Received an unreadable live update.');
+        }
+      });
+      socket.addEventListener('error', () => {
+        if (!disposed) setConnection('reconnecting');
+      });
+      socket.addEventListener('close', () => {
+        if (disposed) return;
+        setConnection('reconnecting');
+        retryCount += 1;
+        reconnectTimer = window.setTimeout(connect, reconnectDelay);
+        reconnectDelay = Math.min(reconnectDelay * 1.7, 8000);
+      });
+    };
+
+    async function load() {
+      try {
+        setLoading(true);
+        setError('');
+        const matches = await getMatches(controller.signal);
+        if (disposed) return;
+        const selectedMatch = matches.find((item) => item.id === matchId);
+        if (!selectedMatch) {
+          setMatch(null);
+          setLoading(false);
+          return;
+        }
+        matchRef.current = selectedMatch;
+        setMatch(selectedMatch);
+        const history = await getBalls(matchId, 0, controller.signal);
+        if (disposed) return;
+        addBalls(history);
+        setLoading(false);
+        connect();
+      } catch (requestError) {
+        if (disposed || requestError.name === 'CanceledError' || requestError.name === 'AbortError') return;
+        setError(requestError.response?.data?.error || 'Could not load this match. Check your connection and try again.');
+        setLoading(false);
+        setConnection('offline');
+      }
+    }
+
+    void load();
+    return () => {
+      disposed = true;
+      controller.abort();
+      window.clearTimeout(reconnectTimer);
+      socket?.close();
+    };
+  }, [matchId, retryKey]);
+
+  const currentBalls = useMemo(() => {
+    if (!match) return [];
+    return balls.filter((ball) => (
+      ball.innings === (match.currentInnings ?? 1) && (ball.cycle ?? 1) === (match.cycle ?? 1)
+    ));
+  }, [balls, match]);
+
+  return {
+    match,
+    balls: currentBalls,
+    scoreboard,
+    loading,
+    error,
+    connection,
+    retry: () => setRetryKey((value) => value + 1),
+  };
+}
