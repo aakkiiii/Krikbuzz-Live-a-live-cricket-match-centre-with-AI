@@ -3,7 +3,7 @@ import { createServer } from 'node:http';
 import { describe, expect, it } from 'vitest';
 import { WebSocket } from 'ws';
 import { EventEmitter } from 'node:events';
-import { attachWebSocketServer } from '../src/websocket/server.js';
+import { attachWebSocketServer } from '../src/websocket/hub.js';
 
 function makeQuery(valueOrPromise) {
   return {

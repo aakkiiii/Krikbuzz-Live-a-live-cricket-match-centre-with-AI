@@ -3,12 +3,12 @@
   "private": true,
   "version": "0.1.0",
   "description": "Real-time cricket match centre",
-  "workspaces": ["frontend", "backend"],
+  "workspaces": ["client", "server"],
   "scripts": {
-    "dev:frontend": "npm --workspace frontend run dev",
-    "dev:backend": "npm --workspace backend run dev",
-    "build": "npm --workspace frontend run build",
-    "test": "npm --workspace backend test && npm --workspace frontend test"
+    "dev:client": "npm --workspace client run dev",
+    "dev:server": "npm --workspace server run dev",
+    "build": "npm --workspace client run build",
+    "test": "npm --workspace server test && npm --workspace client test"
   },
   "engines": { "node": ">=22" }
 }

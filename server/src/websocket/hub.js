@@ -1,7 +1,7 @@
 import { WebSocket, WebSocketServer } from 'ws';
 import { Ball } from '../models/Ball.js';
 import { Match } from '../models/Match.js';
-import { matchEvents } from '../simulator/demoSimulator.js';
+import { matchEvents } from '../services/simulator.js';
 
 function parseConnection(url) {
   const matchId = url.searchParams.get('matchId');

@@ -6,7 +6,7 @@ import { EventEmitter } from 'node:events';
 import { createApp } from '../src/app.js';
 import { createBallService } from '../src/services/ballService.js';
 import { calculateScoreboard } from '../src/services/scoring.js';
-import { createDemoSimulator } from '../src/simulator/demoSimulator.js';
+import { createDemoSimulator } from '../src/services/simulator.js';
 
 const secret = 'test-secret-that-is-at-least-32-characters-long';
 const demo = {

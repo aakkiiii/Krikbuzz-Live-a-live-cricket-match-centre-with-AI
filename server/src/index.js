@@ -2,8 +2,8 @@ import { createServer } from 'node:http';
 import { createApp } from './app.js';
 import { assertRuntimeConfig, getConfig } from './config/env.js';
 import { connectDatabase, disconnectDatabase } from './config/database.js';
-import { ensureDemoMatch, demoSimulator } from './simulator/demoSimulator.js';
-import { attachWebSocketServer } from './websocket/server.js';
+import { ensureDemoMatch, demoSimulator } from './services/simulator.js';
+import { attachWebSocketServer } from './websocket/hub.js';
 
 const config = getConfig();
 assertRuntimeConfig(config);

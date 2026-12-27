@@ -4,8 +4,8 @@ A real-time cricket match centre for live scoring, ball replay, predictions, fan
 
 ## Workspace
 
-- `frontend/` — React, Vite, Tailwind CSS, Axios, and Lucide React.
-- `backend/` — Node.js, Express, Mongoose, JWT authentication, and `ws`.
+- `client/` — React, Vite, Tailwind CSS, Axios, and Lucide React.
+- `server/` — Node.js, Express, Mongoose, JWT authentication, and `ws`.
 - `docs/` — architecture decisions and the phased delivery plan.
 
 ## Local setup
@@ -14,8 +14,8 @@ Requires Node.js 22 or newer and npm workspaces support.
 
 ```sh
 npm install
-npm run dev:backend
-npm run dev:frontend
+npm run dev:server
+npm run dev:client
 ```
 
 Each development server runs in its own terminal. Environment variables and service setup will be documented in `.env.example` files as their owning modules are implemented. No secrets belong in source control.

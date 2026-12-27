@@ -1,7 +1,7 @@
 import { EventEmitter } from 'node:events';
 import { Ball } from '../models/Ball.js';
 import { Match } from '../models/Match.js';
-import { createBallService } from '../services/ballService.js';
+import { createBallService } from './ballService.js';
 
 export const matchEvents = new EventEmitter();
 matchEvents.setMaxListeners(0);
