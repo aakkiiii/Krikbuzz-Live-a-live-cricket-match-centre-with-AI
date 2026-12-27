@@ -36,6 +36,21 @@ function createStores(initialBalls = []) {
       match.lastBallSeq += update.$inc.lastBallSeq;
       return { lastBallSeq: match.lastBallSeq };
     },
+    async findOneAndUpdate(filter, update) {
+      const match = matches.get(String(filter._id));
+      if (!match) return null;
+      if (filter.cycle !== undefined && match.cycle !== filter.cycle) return null;
+      if (filter.currentInnings !== undefined && match.currentInnings !== filter.currentInnings) return null;
+      if (filter.simulatorLeaseOwner !== undefined && match.simulatorLeaseOwner !== filter.simulatorLeaseOwner) return null;
+      if (filter.$or && match.simulatorLeaseOwner && match.simulatorLeaseOwner !== filter.$or[0].simulatorLeaseOwner) return null;
+      Object.assign(match, update.$set ?? {});
+      for (const [key, value] of Object.entries(update.$inc ?? {})) match[key] = (match[key] ?? 0) + value;
+      return { ...match };
+    },
+    async updateOne(filter, update) {
+      const match = matches.get(String(filter._id));
+      if (match?.simulatorLeaseOwner === filter.simulatorLeaseOwner) Object.assign(match, update.$set);
+    },
   };
   const BallModel = {
     create: async (input) => {
@@ -46,6 +61,7 @@ function createStores(initialBalls = []) {
     find(filter) {
       let result = balls.filter((ball) => {
         if (filter.matchId && ball.matchId !== filter.matchId) return false;
+        if (filter.cycle !== undefined && (ball.cycle ?? 1) !== filter.cycle) return false;
         if (filter.innings && ball.innings !== filter.innings) return false;
         if (filter.legal !== undefined && ball.legal !== filter.legal) return false;
         if (filter.seq?.$gt !== undefined && ball.seq <= filter.seq.$gt) return false;
@@ -58,7 +74,13 @@ function createStores(initialBalls = []) {
       };
     },
     async countDocuments(filter) {
-      return balls.filter((ball) => ball.matchId === filter.matchId && ball.innings === filter.innings && ball.legal === filter.legal).length;
+      return balls.filter((ball) => (
+        ball.matchId === filter.matchId
+        && (filter.cycle === undefined || (ball.cycle ?? 1) === filter.cycle)
+        && ball.innings === filter.innings
+        && (filter.legal === undefined || ball.legal === filter.legal)
+        && (filter.wicket === undefined || ball.wicket === filter.wicket)
+      )).length;
     },
   };
   return { MatchModel, BallModel, matches, balls };
@@ -125,7 +147,7 @@ describe('ball persistence and simulator', () => {
       service.persistBall('demo', base),
       service.persistBall('demo', { ...base, extraType: 'wide', extraRuns: 1 }),
     ]);
-    expect(emitted.sort((a, b) => a - b)).toEqual([1, 2, 3]);
+    expect(emitted).toEqual([1, 2, 3]);
     expect(stores.balls.find((ball) => ball.extraType === 'wide').legal).toBe(false);
   });
 
@@ -136,11 +158,64 @@ describe('ball persistence and simulator', () => {
     events.on('ball', (ball) => received.push(ball));
     const simulator = createDemoSimulator({ ...stores, eventEmitter: events, random: () => 0.4, logger: { error() {} } });
 
-    expect(simulator.start()).toBe(true);
-    expect(simulator.start()).toBe(false);
+    expect(await simulator.start()).toBe(true);
+    expect(await simulator.start()).toBe(false);
+    const contender = createDemoSimulator({ ...stores, eventEmitter: events, random: () => 0.4, logger: { error() {} } });
+    expect(await contender.start()).toBe(false);
+    await contender.stop();
     const ball = await simulator.tick();
-    simulator.stop();
+    await simulator.stop();
     expect(ball).toMatchObject({ matchId: 'demo', seq: 1, innings: 1, runs: 1, legal: true });
     expect(received).toHaveLength(1);
+
+    const restarted = createDemoSimulator({ ...stores, eventEmitter: events, random: () => 0.4, logger: { error() {} } });
+    expect(await restarted.start()).toBe(true);
+    const nextBall = await restarted.tick();
+    await restarted.stop();
+    expect(nextBall.seq).toBe(2);
+  });
+
+  it('moves through innings and starts a fresh cycle without resetting global sequence', async () => {
+    const history = Array.from({ length: 119 }, (_, index) => ({
+      ...ballForCycle(index + 1, 2, 2), seq: index + 1,
+    }));
+    const stores = createStores(history);
+    stores.matches.get('demo').lastBallSeq = 119;
+    stores.matches.get('demo').cycle = 2;
+    stores.matches.get('demo').currentInnings = 2;
+    stores.matches.get('demo').battingTeam = 'Summit Strikers';
+    stores.matches.get('demo').bowlingTeam = 'Harbor Hawks';
+    const simulator = createDemoSimulator({ ...stores, maxOvers: 20, random: () => 0.4, logger: { error() {} } });
+
+    const finalInningsBall = await simulator.tick();
+    expect(finalInningsBall).toMatchObject({ seq: 120, cycle: 2, innings: 2 });
+    expect(stores.matches.get('demo')).toMatchObject({ cycle: 3, currentInnings: 1, battingTeam: 'Harbor Hawks' });
+    const nextCycleBall = await simulator.tick();
+    expect(nextCycleBall).toMatchObject({ seq: 121, cycle: 3, innings: 1 });
+  });
+
+  it('generates wides, no-balls, legal balls, and wickets with delivery metadata', async () => {
+    const stores = createStores();
+    const samples = [
+      0.01, 0.8, 0.9, 0.1,
+      0.08, 0.4, 0.9, 0.2,
+      0.4, 0.4, 0.01, 0.3, 0.4,
+    ];
+    const simulator = createDemoSimulator({
+      ...stores,
+      random: () => samples.shift(),
+      logger: { error() {} },
+    });
+
+    const wide = await simulator.tick();
+    const noBall = await simulator.tick();
+    const wicket = await simulator.tick();
+    expect(wide).toMatchObject({ seq: 1, extraType: 'wide', extraRuns: 1, legal: false, over: 0, delivery: 1 });
+    expect(noBall).toMatchObject({ seq: 2, extraType: 'no-ball', extraRuns: 1, legal: false, over: 0, delivery: 1 });
+    expect(wicket).toMatchObject({ seq: 3, extraType: 'none', legal: true, wicket: true, over: 0, delivery: 1 });
   });
 });
+
+function ballForCycle(seq, cycle, innings) {
+  return { matchId: 'demo', seq, cycle, innings, runs: 0, extraRuns: 0, legal: true, wicket: false };
+}

@@ -23,20 +23,21 @@ The client and server remain separate npm workspaces and deploy independently to
 - `middleware/`: authentication, role checks, validation, and error handling.
 - `routes/`: the required REST contract.
 - `services/`: scoring, ball persistence/replay, prediction settlement, chat moderation, and grounded match Q&A.
-- `simulator/`: the indefinite demo match producer.
-- `websocket/`: connection lifecycle, ordered replay, and event broadcast.
-- `ai/`: Gemini client adapters for moderation, commentary, and Ask the Match.
+- `services/simulator.js`: the indefinite demo match producer and lease owner.
+- `websocket/hub.js`: connection lifecycle, ordered replay, and event broadcast.
+- `services/`: prediction settlement, chat moderation, and grounded match Q&A as their phases are implemented.
 
 ## Data and event invariants
 
 1. `demo` is the canonical demo match identifier.
 2. Each match owns an increasing ball sequence. A ball is committed before it is broadcast.
 3. On connect or reconnect, the server replays stored balls with sequence greater than `since`, in ascending order, before sending later live events on that connection.
-4. Score state is derived from persisted balls. Legal deliveries alone advance the legal-ball count; wides and no-balls do not. Run rate uses total runs divided by legal overs.
+4. Score state is derived from persisted balls in the active demo cycle and innings. Legal deliveries alone advance the legal-ball count; wides and no-balls do not. Run rate uses total runs divided by legal overs.
 5. Gemini calls run outside the critical ball persistence/broadcast path. Commentary is an asynchronous enrichment event.
 6. AI answers use retrieved match records only and state when the stored data cannot answer a question.
 7. Server-side authorization is authoritative for admin operations, prediction ownership, and chat rate limits.
 8. Ball sequence values are allocated with an atomic match document increment. Ball history is queried by `seq` and sorted ascending; sequence gaps after a failed insert are valid and never reused.
+9. The simulator holds a renewable database lease for the demo match. It changes innings and cycles at completion while preserving `lastBallSeq` across cycles and process restarts.
 
 ## HTTP contract inventory
 

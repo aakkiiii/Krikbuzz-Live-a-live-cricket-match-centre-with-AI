@@ -19,14 +19,14 @@ export function createMatchController({ MatchModel = Match, BallModel = Ball, si
     try {
       const matches = await resolveQuery(MatchModel.find({}));
       const result = await Promise.all(matches.map(async (match) => {
-        const query = BallModel.find({ matchId: match._id, innings: match.currentInnings }).sort({ seq: 1 });
+        const query = BallModel.find({ matchId: match._id, innings: match.currentInnings, cycle: match.cycle ?? 1 }).sort({ seq: 1 });
         const balls = await resolveQuery(query);
         return {
           id: String(match._id), title: match.title,
           homeTeam: match.homeTeam, awayTeam: match.awayTeam,
           battingTeam: match.battingTeam, bowlingTeam: match.bowlingTeam,
           status: match.status,
-          scoreboard: calculateScoreboard(balls, match.currentInnings),
+          scoreboard: calculateScoreboard(balls, match.currentInnings, match.cycle ?? 1),
         };
       }));
       return res.json({ matches: result });
@@ -53,7 +53,7 @@ export function createMatchController({ MatchModel = Match, BallModel = Ball, si
       const match = await MatchModel.findById(req.params.matchId);
       if (!match) return res.status(404).json({ error: 'Match not found' });
       if (String(match._id) !== 'demo') return res.status(400).json({ error: 'Only the demo match can be simulated' });
-      simulator.start();
+      await simulator.start();
       return res.json({ status: 'running' });
     } catch (error) {
       return next(error);

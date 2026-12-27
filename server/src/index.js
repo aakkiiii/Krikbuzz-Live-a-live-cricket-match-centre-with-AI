@@ -13,7 +13,7 @@ await ensureDemoMatch();
 const app = createApp(config);
 const server = createServer(app);
 const websocketServer = attachWebSocketServer({ server });
-demoSimulator.start();
+await demoSimulator.start();
 server.listen(config.port, () => {
   console.log(`Krikbuzz Live API listening on port ${config.port}`);
 });
@@ -22,7 +22,7 @@ async function shutdown(signal) {
   console.log(`${signal} received; shutting down`);
   websocketServer.close();
   server.close(async (error) => {
-    demoSimulator.stop();
+    await demoSimulator.stop();
     await disconnectDatabase();
     if (error) {
       console.error(error);

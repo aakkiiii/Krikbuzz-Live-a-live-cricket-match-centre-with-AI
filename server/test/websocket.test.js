@@ -36,11 +36,12 @@ async function startHub({ history = [], replayPromise } = {}) {
     server,
     hub,
     url: `ws://127.0.0.1:${address.port}/ws?matchId=demo&since=`,
-    async stop(socket) {
-      if (socket?.readyState === WebSocket.OPEN) {
-        socket.close();
-        await once(socket, 'close');
-      }
+    async stop(sockets) {
+      const openSockets = (Array.isArray(sockets) ? sockets : sockets ? [sockets] : [])
+        .filter((socket) => socket.readyState === WebSocket.OPEN);
+      const closeEvents = openSockets.map((socket) => once(socket, 'close'));
+      for (const socket of openSockets) socket.close();
+      await Promise.all(closeEvents);
       hub.close();
       await new Promise((resolve) => server.close(resolve));
     },
@@ -111,6 +112,28 @@ describe('WebSocket replay and live delivery', () => {
       expect(received).toBe(false);
     } finally {
       await runtime.stop(socket);
+    }
+  });
+
+  it('delivers every replayed and generated ball in order to 50 simultaneous clients', async () => {
+    let resolveReplay;
+    const replayPromise = new Promise((resolve) => { resolveReplay = resolve; });
+    const runtime = await startHub({ history: [ball(1), ball(2)], replayPromise });
+    const sockets = Array.from({ length: 50 }, () => new WebSocket(`${runtime.url}0`));
+    const messagePromises = sockets.map((socket) => collect(socket, 22));
+    try {
+      await Promise.all(sockets.map((socket) => once(socket, 'open')));
+      for (let seq = 3; seq <= 22; seq += 1) runtime.eventEmitter.emit('ball', ball(seq));
+      runtime.eventEmitter.emit('ball', ball(22));
+      resolveReplay([ball(1), ball(2)]);
+      const allMessages = await Promise.all(messagePromises);
+      const expectedSequences = Array.from({ length: 22 }, (_, index) => index + 1);
+      for (const messages of allMessages) {
+        expect(messages.every((message) => message.type === 'ball')).toBe(true);
+        expect(messages.map((message) => message.seq)).toEqual(expectedSequences);
+      }
+    } finally {
+      await runtime.stop(sockets);
     }
   });
 });

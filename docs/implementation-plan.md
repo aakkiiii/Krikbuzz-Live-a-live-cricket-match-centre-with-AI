@@ -8,12 +8,12 @@
 - Add minimal app entry points and shared repository hygiene.
 - Review the resulting tree and Git state; do not begin feature modules.
 
-## Phase 2 — Database and authentication (in progress)
+## Phase 2 — Database and authentication (complete)
 
 - Define environment validation and MongoDB connection lifecycle.
 - Add Mongoose user model, fan/admin roles, password hashing, JWT issuance, and auth middleware.
 - Implement signup and login with validation and consistent error responses.
-- Add focused auth tests once the request/response contract is available.
+- Add focused auth tests for the supplied request/response contract.
 
 ### Phase 2 progress
 
@@ -35,7 +35,8 @@
 - Added the demo match and ball models with a unique `(matchId, seq)` index.
 - Added match listing, sequence-based ball replay, and admin-only simulator control.
 - Added atomic per-match sequence allocation and persistence-before-event semantics.
-- Added an automatic indefinitely running demo simulator with a 2.5 second target tick interval.
+- Added an automatic indefinitely running demo simulator with a 2 second target tick cadence.
+- Added a renewable MongoDB lease, sequence continuity through process restarts, two innings per cycle, and fresh cycles after match completion.
 - Added tests for scoreboard math, API replay ordering, role enforcement, sequence allocation, and simulator persistence.
 
 ## Phase 4 — WebSocket and replay (complete)
@@ -49,6 +50,7 @@
 - Added a `/ws` upgrade handler with match and sequence validation.
 - Added ordered history replay followed by buffered live delivery.
 - Added real WebSocket integration tests for replay/live ordering, reconnect catch-up, and match isolation.
+- Added a 50-client integration test verifying every client receives every generated ball in ascending order, with duplicate sequences ignored.
 
 ## Phase 5 — Frontend live match interface
 
@@ -71,7 +73,8 @@
 ## Phase 8 — AI commentary and Ask the Match
 
 - Generate commentary asynchronously so Gemini latency cannot delay ball broadcasts.
-- Ground answers in retrieved stored match data and avoid unsupported statistics.
+- Aggregate top scorer, wickets, run rate, last-over runs, and top wicket-taker from MongoDB before calling Gemini for wording.
+- Give Gemini only retrieved facts, explicitly report insufficient match data, and decline unrelated questions without inventing statistics.
 - Add AI loading and failure states in the client.
 
 ## Phase 9 — Integration tests and deployment
@@ -79,7 +82,3 @@
 - Run API, WebSocket replay, scoring, prediction, chat, and AI-grounding integration coverage.
 - Configure Vercel, Render, and MongoDB Atlas deployment settings and document required secrets.
 - Verify deployed health, authentication, replay, and realtime flows.
-
-## Open input
-
-The workspace did not contain the referenced hackathon specification. Before Phase 2 API implementation, add or provide the required request/response examples and error formats so the strict contract can be implemented and tested without assumptions.
