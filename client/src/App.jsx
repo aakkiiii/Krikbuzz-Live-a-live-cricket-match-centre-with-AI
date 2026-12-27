@@ -1,10 +1,15 @@
+import { useState } from 'react';
 import { Activity, ArrowRight, CircleHelp, Flame, RefreshCw, ShieldCheck, WifiOff } from 'lucide-react';
+import AuthDialog from './components/AuthDialog.jsx';
 import BallFeed from './components/BallFeed.jsx';
 import Commentary from './components/Commentary.jsx';
+import Leaderboard from './components/Leaderboard.jsx';
+import PredictionCard from './components/PredictionCard.jsx';
 import Scoreboard from './components/Scoreboard.jsx';
+import { AuthProvider, useAuth } from './context/AuthContext.jsx';
 import { useLiveMatch } from './hooks/useLiveMatch.js';
 
-function Header({ connection }) {
+function Header({ connection, user, onAccountClick }) {
   return (
     <header className="site-header">
       <a className="brand-lockup" href="#top" aria-label="Krikbuzz Live home">
@@ -19,7 +24,7 @@ function Header({ connection }) {
         <span className={`header-connection header-connection--${connection}`}>
           <span /> {connection === 'connected' ? 'STREAMING LIVE' : connection === 'offline' ? 'OFFLINE' : 'SYNCING'}
         </span>
-        <button className="avatar-button" type="button" aria-label="Fan account"><span>F</span></button>
+        <button className={`avatar-button ${user ? 'avatar-button--signed-in' : ''}`} onClick={onAccountClick} type="button" aria-label={user ? `Sign out ${user.name}` : 'Sign in'} title={user ? `Signed in as ${user.name} · click to sign out` : 'Sign in'}><span>{user?.name?.slice(0, 1)?.toUpperCase() ?? 'F'}</span></button>
       </div>
     </header>
   );
@@ -63,16 +68,20 @@ function EmptyState() {
 }
 
 function LiveMatch() {
-  const { match, balls, scoreboard, loading, error, connection, retry } = useLiveMatch('demo');
+  const { match, balls, scoreboard, leaderboard, loading, error, connection, retry } = useLiveMatch('demo');
+  const { session, signOut } = useAuth();
+  const [authOpen, setAuthOpen] = useState(false);
+  const handleAccountClick = () => session ? signOut() : setAuthOpen(true);
 
-  if (loading) return <><Header connection="connecting" /><LoadingState /></>;
-  if (error && !match) return <><Header connection="offline" /><ErrorState message={error} retry={retry} /></>;
-  if (!match || !scoreboard) return <><Header connection={connection} /><EmptyState /></>;
+  if (loading) return <><Header connection="connecting" user={session?.user} onAccountClick={handleAccountClick} /><LoadingState /></>;
+  if (error && !match) return <><Header connection="offline" user={session?.user} onAccountClick={handleAccountClick} /><ErrorState message={error} retry={retry} /></>;
+  if (!match || !scoreboard) return <><Header connection={connection} user={session?.user} onAccountClick={handleAccountClick} /><EmptyState /></>;
 
   const lastBall = balls.at(-1);
+  const targetOver = lastBall ? lastBall.over + 1 : 0;
   return (
     <>
-      <Header connection={connection} />
+      <Header connection={connection} user={session?.user} onAccountClick={handleAccountClick} />
       <main className="page-shell" id="match">
         <section className="intro-row">
           <div>
@@ -91,6 +100,8 @@ function LiveMatch() {
           <BallFeed balls={balls} />
           <aside className="right-rail">
             <Commentary balls={balls} />
+            <PredictionCard innings={match.currentInnings ?? 1} over={targetOver} session={session} onSignIn={() => setAuthOpen(true)} />
+            <Leaderboard entries={leaderboard} />
             <section className="panel crease-panel panel-enter">
               <div className="section-heading section-heading--compact">
                 <div><span className="eyebrow">IN THE MIDDLE</span><h2>At the crease</h2></div>
@@ -106,10 +117,11 @@ function LiveMatch() {
 
         <footer className="page-footer"><span>KRK / LIVE</span><span>MADE FOR THE MOMENT <b>·</b> BALL BY BALL</span><span>DEMO MATCH <span className="footer-live-dot" /></span></footer>
       </main>
+      {authOpen && <AuthDialog onClose={() => setAuthOpen(false)} />}
     </>
   );
 }
 
 export default function App() {
-  return <div className="app-background" id="top"><LiveMatch /></div>;
+  return <AuthProvider><div className="app-background" id="top"><LiveMatch /></div></AuthProvider>;
 }

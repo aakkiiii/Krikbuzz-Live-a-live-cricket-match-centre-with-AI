@@ -166,6 +166,7 @@ export function createDemoSimulator({
             { new: true },
           );
         }
+        eventEmitter.emit('inningsComplete', ball);
       }
       return ball;
     } catch (error) {

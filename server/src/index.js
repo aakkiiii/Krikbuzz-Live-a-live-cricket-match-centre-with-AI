@@ -4,6 +4,8 @@ import { assertRuntimeConfig, getConfig } from './config/env.js';
 import { connectDatabase, disconnectDatabase } from './config/database.js';
 import { ensureDemoMatch, demoSimulator } from './services/simulator.js';
 import { attachWebSocketServer } from './websocket/hub.js';
+import { matchEvents } from './services/simulator.js';
+import { predictionService } from './services/prediction.js';
 
 const config = getConfig();
 assertRuntimeConfig(config);
@@ -13,6 +15,20 @@ await ensureDemoMatch();
 const app = createApp(config);
 const server = createServer(app);
 const websocketServer = attachWebSocketServer({ server });
+const publishSettledLeaderboard = async (ball, force = false) => {
+  const settlement = await predictionService.settlePredictionsForBall(ball, force);
+  if (settlement) {
+    matchEvents.emit('leaderboard', {
+      type: 'leaderboard',
+      matchId: settlement.matchId,
+      leaderboard: settlement.leaderboard,
+    });
+  }
+};
+const onBall = (ball) => void publishSettledLeaderboard(ball).catch((error) => console.error('Prediction settlement failed:', error));
+const onInningsComplete = (ball) => void publishSettledLeaderboard(ball, true).catch((error) => console.error('Prediction settlement failed:', error));
+matchEvents.on('ball', onBall);
+matchEvents.on('inningsComplete', onInningsComplete);
 await demoSimulator.start();
 server.listen(config.port, () => {
   console.log(`Krikbuzz Live API listening on port ${config.port}`);
@@ -21,6 +37,8 @@ server.listen(config.port, () => {
 async function shutdown(signal) {
   console.log(`${signal} received; shutting down`);
   websocketServer.close();
+  matchEvents.off('ball', onBall);
+  matchEvents.off('inningsComplete', onInningsComplete);
   server.close(async (error) => {
     await demoSimulator.stop();
     await disconnectDatabase();

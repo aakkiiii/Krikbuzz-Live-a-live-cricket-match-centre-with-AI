@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { getBalls, getMatchSocketUrl, getMatches } from '../services/matchApi.js';
+import { getBalls, getLeaderboard, getMatchSocketUrl, getMatches } from '../services/matchApi.js';
 
 function mergeBySequence(previous, incoming) {
   const bySequence = new Map(previous.map((ball) => [ball.seq, ball]));
@@ -29,6 +29,7 @@ export function scoreBalls(balls, innings, cycle) {
 export function useLiveMatch(matchId = 'demo') {
   const [match, setMatch] = useState(null);
   const [balls, setBalls] = useState([]);
+  const [leaderboard, setLeaderboard] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [connection, setConnection] = useState('connecting');
@@ -84,6 +85,9 @@ export function useLiveMatch(matchId = 'demo') {
               }).catch(() => {}).finally(() => { matchRefreshPromise = null; });
             }
           }
+          if (message.type === 'leaderboard' && message.matchId === matchId) {
+            setLeaderboard(message.leaderboard ?? []);
+          }
           if (message.type === 'error') setError(message.error || 'Live feed encountered an error.');
         } catch {
           setError('Received an unreadable live update.');
@@ -118,6 +122,9 @@ export function useLiveMatch(matchId = 'demo') {
         const history = await getBalls(matchId, 0, controller.signal);
         if (disposed) return;
         addBalls(history);
+        const leaders = await getLeaderboard(matchId, controller.signal).catch(() => []);
+        if (disposed) return;
+        setLeaderboard(leaders);
         setLoading(false);
         connect();
       } catch (requestError) {
@@ -147,6 +154,7 @@ export function useLiveMatch(matchId = 'demo') {
   return {
     match,
     balls: currentBalls,
+    leaderboard,
     scoreboard,
     loading,
     error,

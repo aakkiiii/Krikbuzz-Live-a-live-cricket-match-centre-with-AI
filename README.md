@@ -22,4 +22,4 @@ Each development server runs in its own terminal. Copy `server/.env.example` to 
 
 ## Delivery status
 
-Phases 1–5 are implemented. See [the implementation plan](docs/implementation-plan.md) and [architecture](docs/architecture.md).
+Phases 1–6 are implemented. See [the implementation plan](docs/implementation-plan.md) and [architecture](docs/architecture.md).

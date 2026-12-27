@@ -46,7 +46,15 @@ export function attachWebSocketServer({
       }
     }
   };
+  const onLeaderboard = (event) => {
+    for (const [socket, state] of clients) {
+      if (state.matchId !== event.matchId) continue;
+      if (state.replaying) state.pendingMessages.push(event);
+      else if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(event));
+    }
+  };
   eventEmitter.on('ball', onBall);
+  eventEmitter.on('leaderboard', onLeaderboard);
 
   wss.on('connection', (socket, state) => {
     clients.set(socket, state);
@@ -71,6 +79,11 @@ export function attachWebSocketServer({
           state.lastSentSeq = ball.seq;
         }
         state.pending = [];
+        for (const event of state.pendingMessages) {
+          if (socket.readyState !== WebSocket.OPEN) return;
+          socket.send(JSON.stringify(event));
+        }
+        state.pendingMessages = [];
         state.replaying = false;
       } catch (error) {
         logger.error('WebSocket ball replay failed:', error);
@@ -98,6 +111,7 @@ export function attachWebSocketServer({
           lastSentSeq: parsed.since,
           replaying: true,
           pending: [],
+          pendingMessages: [],
         });
       });
     } catch (error) {
@@ -112,6 +126,7 @@ export function attachWebSocketServer({
     close() {
       server.off('upgrade', onUpgrade);
       eventEmitter.off('ball', onBall);
+      eventEmitter.off('leaderboard', onLeaderboard);
       for (const socket of clients.keys()) socket.close(1001, 'Server shutting down');
       clients.clear();
       wss.close();

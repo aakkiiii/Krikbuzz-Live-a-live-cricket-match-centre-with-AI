@@ -66,11 +66,20 @@
 - Verified the desktop and 390px mobile layouts against a temporary mock feed; mobile showed no horizontal overflow or console errors.
 - Client scoreboard unit tests and all server tests pass.
 
-## Phase 6 — Predictions and leaderboard
+## Phase 6 — Predictions and leaderboard (complete)
 
 - Add three run buckets, one prediction per user per over, and lock at over start.
 - Score exact predictions at 10 points, adjacent at 3, and other predictions at 0.
 - Publish leaderboard updates and build the corresponding UI.
+
+### Phase 6 progress
+
+- Added persistent prediction records with unique per-user, per-over indexes.
+- Added authenticated bucket submissions, current-innings validation, first-ball locking, and race-safe duplicate handling.
+- Settled completed overs at 10/3/0 points and added a MongoDB aggregation-backed leaderboard.
+- Broadcast leaderboard changes after over settlement and buffered them behind ball replay for reconnecting clients.
+- Added fan sign-in/signup UI, prediction card, leaderboard, and client API wiring.
+- Server tests, client tests, and the production build pass; the prediction flow was exercised in the browser against a local mock API.
 
 ## Phase 7 — Fan chat and AI moderation
 
