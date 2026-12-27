@@ -3,18 +3,18 @@
 ## System shape
 
 ```text
-React + Vite client (`client/`)
+React + Vite client (`frontend/`)
   ├─ REST: authentication, match snapshots/history, predictions, chat, Ask the Match
   └─ WebSocket: live ball, commentary, chat, prediction, and leaderboard events
                  │
-Node.js + Express + ws server (`server/`)
+Node.js + Express + ws server (`backend/`, workspace `@krikbuzz/server`)
   ├─ Routes and request validation
   ├─ Domain services (scoring, replay, predictions, chat, AI)
   ├─ Demo simulator
   └─ Mongoose models and MongoDB Atlas
 ```
 
-The client and server remain separate npm workspaces and deploy independently to Vercel and Render. MongoDB Atlas is the durable source of truth. The WebSocket channel carries updates; it does not replace persisted history or authenticated HTTP commands.
+The frontend and backend remain separate npm workspaces and deploy independently to Vercel and Render. MongoDB Atlas is the durable source of truth. The WebSocket channel carries updates; it does not replace persisted history or authenticated HTTP commands.
 
 ## Backend module boundaries
 

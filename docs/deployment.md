@@ -2,13 +2,13 @@
 
 ## Vercel frontend
 
-1. Connect the GitHub repository to Vercel and keep the project root at the repository root. `vercel.json` runs the client workspace build, publishes `client/dist`, and routes SPA paths to `/index.html`.
+1. Connect the GitHub repository to Vercel and keep the project root at the repository root. `vercel.json` runs the root build, publishes `frontend/dist`, and routes SPA paths to `/index.html`.
 2. Set `VITE_API_URL=https://<your-render-service>.onrender.com/api` for Production (and Preview if needed), then deploy. Vite embeds this value in the build.
 3. Set Render's `FRONTEND_ORIGIN` to the exact Vercel origin, such as `https://krikbuzz-live.vercel.app` (scheme and host only, no path or trailing slash).
 
 ## Render backend
 
-The repository-root `render.yaml` defines a Node web service on Render's free plan. It uses the root npm workspace lockfile, starts `@krikbuzz/server`, keeps one instance, and checks `/api/health`. Render injects `PORT`; the server listens on that port and `0.0.0.0`. HTTPS and WebSocket TLS terminate at Render's edge; the client converts the configured HTTPS API URL to `wss://` for `/ws`.
+The repository-root `render.yaml` defines a Node web service on Render's free plan with the repository root as `rootDir`. It uses the root npm workspace lockfile, starts `@krikbuzz/server` from `backend/`, keeps one instance, and checks `/api/health`. Render injects `PORT`; the server listens on that port and `0.0.0.0`. HTTPS and WebSocket TLS terminate at Render's edge; the frontend converts the configured HTTPS API URL to `wss://` for `/ws`.
 
 Set these values in the Render service environment:
 
@@ -19,7 +19,7 @@ Set these values in the Render service environment:
 - `GEMINI_API_KEY`: Google Gemini API key for moderation and Ask the Match. Commentary has a grounded fallback if it is absent.
 - `GEMINI_MODEL=gemini-3.5-flash-lite`
 
-Render supplies `PORT` automatically. `GEMINI_API_URI` is optional and should be omitted unless a Gemini base-URL override is needed. Never commit secret values or put backend secrets in Vercel variables.
+Render supplies `PORT` automatically. The application uses `FRONTEND_ORIGIN`; `FRONTEND_URI` is not read. `GEMINI_API_URI` is optional and is used only as a Gemini base-URL override. Never commit secret values or put backend secrets in Vercel variables.
 
 ### Free-tier cold starts
 

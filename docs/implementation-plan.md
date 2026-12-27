@@ -3,7 +3,7 @@
 ## Phase 1 — Architecture and project setup (complete)
 
 - Inspect the workspace and preserve existing code where present.
-- Establish separate `client/` and `server/` npm workspaces matching the requested repository layout.
+- Establish separate `frontend/` and `backend/` npm workspaces matching the requested repository layout.
 - Record architecture boundaries, data invariants, endpoint inventory, and delivery phases.
 - Add minimal app entry points and shared repository hygiene.
 - Review the resulting tree and Git state; do not begin feature modules.

@@ -2,10 +2,11 @@ services:
   - type: web
     name: krikbuzz-live-api
     runtime: node
+    rootDir: .
     plan: free
     numInstances: 1
     buildCommand: npm ci
-    startCommand: npm --workspace server start
+    startCommand: npm --workspace @krikbuzz/server start
     healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV

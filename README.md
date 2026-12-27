@@ -4,22 +4,23 @@ A real-time cricket match centre for live scoring, ball replay, predictions, fan
 
 ## Workspace
 
-- `client/` — React, Vite, Tailwind CSS, Axios, and Lucide React.
-- `server/` — Node.js, Express, Mongoose, JWT authentication, and `ws`.
+- `frontend/` — React, Vite, Tailwind CSS, Axios, and Lucide React.
+- `backend/` — Node.js, Express, Mongoose, JWT authentication, and `ws` (`@krikbuzz/server`).
 - `docs/` — architecture decisions and the phased delivery plan.
 - [Deployment guide](docs/deployment.md) — Vercel frontend, Render API, environment setup, and deployed smoke check.
 
 ## Local setup
 
-Requires Node.js 22 or newer and npm workspaces support. Configure `GEMINI_API_KEY` in `server/.env` to enable chat moderation and natural-language Ask the Match answers. Commentary remains available with grounded deterministic lines if Gemini is unavailable.
+Requires Node.js 22 or newer and npm workspaces support. Copy `backend/.env.example` to `backend/.env` and configure MongoDB and JWT values. `GEMINI_API_KEY` enables chat moderation and natural-language Ask the Match answers; commentary has a grounded deterministic fallback.
 
 ```sh
-npm install
-npm run dev:server
-npm run dev:client
+npm ci
+npm run dev
 ```
 
-Each development server runs in its own terminal. Copy `server/.env.example` to `server/.env` and configure MongoDB and JWT values before starting the API. `client/.env.example` shows the optional API URL override. No secrets belong in source control.
+The root `dev` script starts both workspaces. `npm run dev:backend` and `npm run dev:frontend` start either one independently. `frontend/.env.example` shows the optional API URL override. No secrets belong in source control.
+
+Root scripts include `npm run build`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run start:backend`, and `npm run start:frontend`.
 
 ## Delivery status
 
