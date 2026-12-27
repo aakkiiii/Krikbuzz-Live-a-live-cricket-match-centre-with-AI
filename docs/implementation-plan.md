@@ -1,6 +1,6 @@
 # Implementation plan
 
-## Phase 1 — Architecture and project setup (current)
+## Phase 1 — Architecture and project setup (complete)
 
 - Inspect the workspace and preserve existing code where present.
 - Establish separate frontend and backend npm workspaces.
@@ -8,12 +8,20 @@
 - Add minimal app entry points and shared repository hygiene.
 - Review the resulting tree and Git state; do not begin feature modules.
 
-## Phase 2 — Database and authentication
+## Phase 2 — Database and authentication (in progress)
 
 - Define environment validation and MongoDB connection lifecycle.
 - Add Mongoose user model, fan/admin roles, password hashing, JWT issuance, and auth middleware.
 - Implement signup and login with validation and consistent error responses.
 - Add focused auth tests once the request/response contract is available.
+
+### Phase 2 progress
+
+- Added environment parsing, MongoDB connection lifecycle, and the Mongoose user model.
+- Added health, signup, and login endpoints using the supplied contract.
+- Signup is fan-only; admin roles are reserved for trusted provisioning.
+- Added request validation, bcrypt password hashing, JWT issuance, and error handling.
+- Supertest coverage currently passes for health, signup, duplicate/invalid signup, and login.
 
 ## Phase 3 — Match API and ball simulator
 
