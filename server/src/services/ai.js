@@ -40,10 +40,20 @@ function commentaryUsesOnlyDeliveryFacts(text, facts) {
   return responseNumbers.every((number) => allowedNumbers.has(number));
 }
 
-export function createAiService({ apiKey = process.env.GEMINI_API_KEY, model = process.env.GEMINI_MODEL ?? 'gemini-3.5-flash-lite', client } = {}) {
+export function createAiService({
+  apiKey = process.env.GEMINI_API_KEY,
+  apiUri = process.env.GEMINI_API_URI,
+  model = process.env.GEMINI_MODEL ?? 'gemini-3.5-flash-lite',
+  client,
+} = {}) {
   let genai = client;
   function getClient() {
-    if (!genai && apiKey) genai = new GoogleGenAI({ apiKey });
+    if (!genai && apiKey) {
+      genai = new GoogleGenAI({
+        apiKey,
+        ...(apiUri ? { httpOptions: { baseUrl: apiUri } } : {}),
+      });
+    }
     return genai;
   }
 

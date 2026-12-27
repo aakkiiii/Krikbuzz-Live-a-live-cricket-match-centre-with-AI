@@ -2,6 +2,7 @@ import { GoogleGenAI } from '@google/genai';
 
 export function createChatModerator({
   apiKey = process.env.GEMINI_API_KEY,
+  apiUri = process.env.GEMINI_API_URI,
   model = process.env.GEMINI_MODEL ?? 'gemini-3.5-flash-lite',
   client,
 } = {}) {
@@ -14,7 +15,10 @@ export function createChatModerator({
         error.status = 503;
         throw error;
       }
-      genai = new GoogleGenAI({ apiKey });
+      genai = new GoogleGenAI({
+        apiKey,
+        ...(apiUri ? { httpOptions: { baseUrl: apiUri } } : {}),
+      });
     }
 
     let response;

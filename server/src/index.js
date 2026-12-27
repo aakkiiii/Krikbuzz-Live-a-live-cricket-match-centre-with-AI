@@ -32,7 +32,7 @@ const onInningsComplete = (ball) => void publishSettledLeaderboard(ball, true).c
 matchEvents.on('ball', onBall);
 matchEvents.on('inningsComplete', onInningsComplete);
 await demoSimulator.start();
-server.listen(config.port, () => {
+server.listen(config.port, '0.0.0.0', () => {
   console.log(`Krikbuzz Live API listening on port ${config.port}`);
 });
 
