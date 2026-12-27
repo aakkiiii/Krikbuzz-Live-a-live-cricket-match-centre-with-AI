@@ -5,6 +5,7 @@ import { createAuthRouter } from './routes/auth.js';
 import { createMatchesRouter } from './routes/matches.js';
 import { createPredictionsRouter } from './routes/predictions.js';
 import { createChatRouter } from './routes/chat.js';
+import { createAskRouter } from './routes/ask.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 
 export function createApp({
@@ -19,6 +20,7 @@ export function createApp({
   moderator,
   chatRateLimiter,
   eventEmitter,
+  askService,
   simulator,
 } = {}) {
   if (!jwtSecret || jwtSecret.length < 32) throw new Error('JWT_SECRET must contain at least 32 characters');
@@ -33,6 +35,7 @@ export function createApp({
   app.use('/api/matches', createMatchesRouter({ MatchModel, BallModel, simulator, jwtSecret }));
   app.use('/api/matches', createPredictionsRouter({ UserModel, MatchModel, BallModel, PredictionModel, jwtSecret }));
   app.use('/api/matches', createChatRouter({ UserModel, MatchModel, ChatModel, jwtSecret, moderate: moderator, consumeRateLimit: chatRateLimiter, eventEmitter }));
+  app.use('/api/matches', createAskRouter({ MatchModel, askService }));
   app.use(notFoundHandler);
   app.use(errorHandler);
   return app;

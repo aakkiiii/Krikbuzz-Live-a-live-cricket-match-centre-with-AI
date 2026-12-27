@@ -1,6 +1,6 @@
 import { Sparkles, TrendingUp } from 'lucide-react';
 
-export default function Commentary({ balls }) {
+export default function Commentary({ balls, commentary }) {
   const legal = balls.filter((ball) => ball.legal).slice(-6);
   const recentRuns = legal.reduce((sum, ball) => sum + (ball.runs ?? 0) + (ball.extraRuns ?? 0), 0);
   const recentWickets = legal.filter((ball) => ball.wicket).length;
@@ -26,6 +26,10 @@ export default function Commentary({ balls }) {
           </div>
         </>
       )}
+      <div className="ai-commentary" aria-live="polite">
+        <span className="ai-commentary__label"><Sparkles size={11} /> AI COMMENTARY</span>
+        <p>{commentary?.text ?? 'A fresh call will land after the next delivery.'}</p>
+      </div>
       <div className="pulse-note"><span /> Calculated from live ball data</div>
     </section>
   );

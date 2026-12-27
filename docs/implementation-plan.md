@@ -98,10 +98,11 @@
 
 ## Phase 8 — AI commentary and Ask the Match
 
-- Generate commentary asynchronously so Gemini latency cannot delay ball broadcasts.
-- Aggregate top scorer, wickets, run rate, last-over runs, and top wicket-taker from MongoDB before calling Gemini for wording.
-- Give Gemini only retrieved facts, explicitly report insufficient match data, and decline unrelated questions without inventing statistics.
-- Add AI loading and failure states in the client.
+- Completed: Generate commentary asynchronously so Gemini latency cannot delay ball broadcasts; persist and broadcast the result separately from the ball event.
+- Completed: Aggregate top scorer, wickets, run rate, last-over runs, and top wicket-taker from MongoDB before calling Gemini for wording.
+- Completed: Give Gemini only retrieved facts, validate numeric claims, report insufficient match data, and decline unrelated questions without inventing statistics.
+- Completed: Add AI loading and failure states in the client, with grounded fallback commentary when Gemini is unavailable.
+- Verified: Server AI tests cover aggregation, grounding, fallback behavior, endpoint validation, and non-blocking commentary. WebSocket coverage includes 50 clients receiving replay, balls, leaderboard, chat, and commentary in order.
 
 ## Phase 9 — Integration tests and deployment
 

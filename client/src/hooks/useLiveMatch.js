@@ -31,6 +31,7 @@ export function useLiveMatch(matchId = 'demo') {
   const [balls, setBalls] = useState([]);
   const [leaderboard, setLeaderboard] = useState([]);
   const [chatMessages, setChatMessages] = useState([]);
+  const [commentary, setCommentary] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [connection, setConnection] = useState('connecting');
@@ -74,6 +75,7 @@ export function useLiveMatch(matchId = 'demo') {
           const message = JSON.parse(event.data);
           if (message.type === 'ball') {
             addBalls([message]);
+            if (message.commentary) setCommentary({ seq: message.seq, text: message.commentary, source: message.commentarySource ?? 'gemini' });
             const currentMatch = matchRef.current;
             if (!matchRefreshPromise && currentMatch && (message.cycle > (currentMatch.cycle ?? 1) || message.innings > (currentMatch.currentInnings ?? 1))) {
               matchRefreshPromise = getMatches().then((matches) => {
@@ -95,6 +97,9 @@ export function useLiveMatch(matchId = 'demo') {
               byId.set(message.message.id, message.message);
               return [...byId.values()].slice(-50);
             });
+          }
+          if (message.type === 'commentary' && message.matchId === matchId) {
+            setCommentary({ seq: message.seq, text: message.commentary, source: message.source ?? 'gemini' });
           }
           if (message.type === 'error') setError(message.error || 'Live feed encountered an error.');
         } catch {
@@ -130,6 +135,8 @@ export function useLiveMatch(matchId = 'demo') {
         const history = await getBalls(matchId, 0, controller.signal);
         if (disposed) return;
         addBalls(history);
+        const lastCommentary = [...history].reverse().find((ball) => ball.commentary);
+        if (lastCommentary) setCommentary({ seq: lastCommentary.seq, text: lastCommentary.commentary, source: lastCommentary.commentarySource ?? 'gemini' });
         const leaders = await getLeaderboard(matchId, controller.signal).catch(() => []);
         if (disposed) return;
         setLeaderboard(leaders);
@@ -164,6 +171,7 @@ export function useLiveMatch(matchId = 'demo') {
     balls: currentBalls,
     leaderboard,
     chatMessages,
+    commentary,
     scoreboard,
     loading,
     error,

@@ -10,7 +10,7 @@ A real-time cricket match centre for live scoring, ball replay, predictions, fan
 
 ## Local setup
 
-Requires Node.js 22 or newer and npm workspaces support. Configure `GEMINI_API_KEY` in `server/.env` to enable chat moderation.
+Requires Node.js 22 or newer and npm workspaces support. Configure `GEMINI_API_KEY` in `server/.env` to enable chat moderation and natural-language Ask the Match answers. Commentary remains available with grounded deterministic lines if Gemini is unavailable.
 
 ```sh
 npm install
@@ -22,4 +22,4 @@ Each development server runs in its own terminal. Copy `server/.env.example` to 
 
 ## Delivery status
 
-Phases 1–7 are implemented. See [the implementation plan](docs/implementation-plan.md) and [architecture](docs/architecture.md).
+Phases 1–8 are implemented. See [the implementation plan](docs/implementation-plan.md) and [architecture](docs/architecture.md).

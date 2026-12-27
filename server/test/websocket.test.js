@@ -120,13 +120,14 @@ describe('WebSocket replay and live delivery', () => {
     const replayPromise = new Promise((resolve) => { resolveReplay = resolve; });
     const runtime = await startHub({ history: [ball(1), ball(2)], replayPromise });
     const sockets = Array.from({ length: 50 }, () => new WebSocket(`${runtime.url}0`));
-    const messagePromises = sockets.map((socket) => collect(socket, 24));
+    const messagePromises = sockets.map((socket) => collect(socket, 25));
     try {
       await Promise.all(sockets.map((socket) => once(socket, 'open')));
       for (let seq = 3; seq <= 22; seq += 1) runtime.eventEmitter.emit('ball', ball(seq));
       runtime.eventEmitter.emit('ball', ball(22));
       runtime.eventEmitter.emit('leaderboard', { type: 'leaderboard', matchId: 'demo', leaderboard: [] });
       runtime.eventEmitter.emit('chat', { type: 'chat', matchId: 'demo', message: { id: 'chat-1', text: 'great ball' } });
+      runtime.eventEmitter.emit('commentary', { type: 'commentary', matchId: 'demo', seq: 22, commentary: 'Four runs.' });
       resolveReplay([ball(1), ball(2)]);
       const allMessages = await Promise.all(messagePromises);
       const expectedSequences = Array.from({ length: 22 }, (_, index) => index + 1);
@@ -135,6 +136,7 @@ describe('WebSocket replay and live delivery', () => {
         expect(messages.slice(0, 22).map((message) => message.seq)).toEqual(expectedSequences);
         expect(messages[22]).toMatchObject({ type: 'leaderboard', matchId: 'demo' });
         expect(messages[23]).toMatchObject({ type: 'chat', matchId: 'demo', message: { id: 'chat-1' } });
+        expect(messages[24]).toMatchObject({ type: 'commentary', matchId: 'demo', seq: 22 });
       }
     } finally {
       await runtime.stop(sockets);

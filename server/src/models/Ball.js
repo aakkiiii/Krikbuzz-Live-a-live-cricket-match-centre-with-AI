@@ -15,6 +15,8 @@ const ballSchema = new mongoose.Schema(
     extraType: { type: String, enum: ['none', 'wide', 'no-ball', 'bye', 'leg-bye'], default: 'none' },
     wicket: { type: Boolean, default: false },
     legal: { type: Boolean, required: true },
+    commentary: { type: String, default: null, maxlength: 300 },
+    commentarySource: { type: String, enum: ['gemini', 'fallback', null], default: null },
     createdAt: { type: Date, default: Date.now },
   },
   { versionKey: false },

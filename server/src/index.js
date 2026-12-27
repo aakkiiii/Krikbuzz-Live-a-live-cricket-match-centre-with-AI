@@ -6,6 +6,7 @@ import { ensureDemoMatch, demoSimulator } from './services/simulator.js';
 import { attachWebSocketServer } from './websocket/hub.js';
 import { matchEvents } from './services/simulator.js';
 import { predictionService } from './services/prediction.js';
+import { createCommentaryBroadcaster } from './services/commentary.js';
 
 const config = getConfig();
 assertRuntimeConfig(config);
@@ -15,6 +16,7 @@ await ensureDemoMatch();
 const app = createApp(config);
 const server = createServer(app);
 const websocketServer = attachWebSocketServer({ server });
+const stopCommentary = createCommentaryBroadcaster();
 const publishSettledLeaderboard = async (ball, force = false) => {
   const settlement = await predictionService.settlePredictionsForBall(ball, force);
   if (settlement) {
@@ -39,6 +41,7 @@ async function shutdown(signal) {
   websocketServer.close();
   matchEvents.off('ball', onBall);
   matchEvents.off('inningsComplete', onInningsComplete);
+  stopCommentary();
   server.close(async (error) => {
     await demoSimulator.stop();
     await disconnectDatabase();

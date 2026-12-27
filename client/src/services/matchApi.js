@@ -36,6 +36,11 @@ export async function postChat(matchId, text, token) {
   return data.message;
 }
 
+export async function askMatch(matchId, question) {
+  const { data } = await api.post(`/matches/${encodeURIComponent(matchId)}/ask`, { question });
+  return data.answer;
+}
+
 export function getMatchSocketUrl(matchId, since) {
   const configured = import.meta.env.VITE_API_URL;
   const base = configured

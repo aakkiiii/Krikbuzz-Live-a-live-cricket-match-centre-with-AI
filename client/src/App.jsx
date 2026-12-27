@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Activity, ArrowRight, CircleHelp, Flame, RefreshCw, ShieldCheck, WifiOff } from 'lucide-react';
 import AuthDialog from './components/AuthDialog.jsx';
+import AskMatch from './components/AskMatch.jsx';
 import BallFeed from './components/BallFeed.jsx';
 import FanChat from './components/FanChat.jsx';
 import Commentary from './components/Commentary.jsx';
@@ -69,7 +70,7 @@ function EmptyState() {
 }
 
 function LiveMatch() {
-  const { match, balls, leaderboard, chatMessages, scoreboard, loading, error, connection, retry } = useLiveMatch('demo');
+  const { match, balls, leaderboard, chatMessages, commentary, scoreboard, loading, error, connection, retry } = useLiveMatch('demo');
   const { session, signOut } = useAuth();
   const [authOpen, setAuthOpen] = useState(false);
   const handleAccountClick = () => session ? signOut() : setAuthOpen(true);
@@ -100,7 +101,8 @@ function LiveMatch() {
         <div className="content-grid">
           <BallFeed balls={balls} />
           <aside className="right-rail">
-            <Commentary balls={balls} />
+            <Commentary balls={balls} commentary={commentary} />
+            <AskMatch />
             <PredictionCard innings={match.currentInnings ?? 1} over={targetOver} session={session} onSignIn={() => setAuthOpen(true)} />
             <Leaderboard entries={leaderboard} />
             <FanChat session={session} incoming={chatMessages} onSignIn={() => setAuthOpen(true)} />
