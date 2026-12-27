@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Activity, ArrowRight, CircleHelp, Flame, RefreshCw, ShieldCheck, WifiOff } from 'lucide-react';
 import AuthDialog from './components/AuthDialog.jsx';
 import BallFeed from './components/BallFeed.jsx';
+import FanChat from './components/FanChat.jsx';
 import Commentary from './components/Commentary.jsx';
 import Leaderboard from './components/Leaderboard.jsx';
 import PredictionCard from './components/PredictionCard.jsx';
@@ -68,7 +69,7 @@ function EmptyState() {
 }
 
 function LiveMatch() {
-  const { match, balls, scoreboard, leaderboard, loading, error, connection, retry } = useLiveMatch('demo');
+  const { match, balls, leaderboard, chatMessages, scoreboard, loading, error, connection, retry } = useLiveMatch('demo');
   const { session, signOut } = useAuth();
   const [authOpen, setAuthOpen] = useState(false);
   const handleAccountClick = () => session ? signOut() : setAuthOpen(true);
@@ -102,6 +103,7 @@ function LiveMatch() {
             <Commentary balls={balls} />
             <PredictionCard innings={match.currentInnings ?? 1} over={targetOver} session={session} onSignIn={() => setAuthOpen(true)} />
             <Leaderboard entries={leaderboard} />
+            <FanChat session={session} incoming={chatMessages} onSignIn={() => setAuthOpen(true)} />
             <section className="panel crease-panel panel-enter">
               <div className="section-heading section-heading--compact">
                 <div><span className="eyebrow">IN THE MIDDLE</span><h2>At the crease</h2></div>

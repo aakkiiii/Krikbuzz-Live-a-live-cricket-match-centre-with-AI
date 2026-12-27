@@ -25,7 +25,7 @@ The client and server remain separate npm workspaces and deploy independently to
 - `services/`: scoring, ball persistence/replay, prediction settlement, chat moderation, and grounded match Q&A.
 - `services/simulator.js`: the indefinite demo match producer and lease owner.
 - `websocket/hub.js`: connection lifecycle, ordered replay, and event broadcast.
-- `services/`: prediction settlement, chat moderation, and grounded match Q&A as their phases are implemented.
+- `services/`: simulator, scoring, predictions, chat moderation, and grounded match Q&A.
 
 ## Data and event invariants
 
@@ -38,6 +38,7 @@ The client and server remain separate npm workspaces and deploy independently to
 7. Server-side authorization is authoritative for admin operations, prediction ownership, and chat rate limits.
 8. Ball sequence values are allocated with an atomic match document increment. Ball history is queried by `seq` and sorted ascending; sequence gaps after a failed insert are valid and never reused.
 9. The simulator holds a renewable database lease for the demo match. It changes innings and cycles at completion while preserving `lastBallSeq` across cycles and process restarts.
+10. Chat consumes a MongoDB-backed per-user quota before Gemini moderation. Only approved messages are persisted and broadcast; moderation failures fail closed.
 
 ## HTTP contract inventory
 

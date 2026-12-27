@@ -29,6 +29,13 @@ export async function postPrediction(matchId, prediction, token) {
   return data.prediction;
 }
 
+export async function postChat(matchId, text, token) {
+  const { data } = await api.post(`/matches/${encodeURIComponent(matchId)}/chat`, { text }, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  return data.message;
+}
+
 export function getMatchSocketUrl(matchId, since) {
   const configured = import.meta.env.VITE_API_URL;
   const base = configured

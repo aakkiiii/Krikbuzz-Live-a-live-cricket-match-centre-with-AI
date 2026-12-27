@@ -81,11 +81,20 @@
 - Added fan sign-in/signup UI, prediction card, leaderboard, and client API wiring.
 - Server tests, client tests, and the production build pass; the prediction flow was exercised in the browser against a local mock API.
 
-## Phase 7 — Fan chat and AI moderation
+## Phase 7 — Fan chat and AI moderation (complete)
 
 - Enforce five messages per user per ten-second window on the server.
 - Moderate before persistence/broadcast; abusive messages return HTTP 422.
 - Add realtime chat UI and error handling.
+
+### Phase 7 progress
+
+- Added persistent chat messages and the authenticated `POST /api/matches/:id/chat` route.
+- Enforced a MongoDB-backed limit of five sends per user per ten-second window.
+- Added Gemini moderation using `GEMINI_API_KEY` and `GEMINI_MODEL`; abusive text returns 422 and moderation outages fail closed.
+- Persisted approved messages before broadcasting `type: "chat"` over WebSocket.
+- Added fan chat UI, sign-in gating, moderation feedback, and rate-limit feedback.
+- Added API, moderation adapter, rate-limit, and 50-client realtime tests; all suites and the production build pass.
 
 ## Phase 8 — AI commentary and Ask the Match
 

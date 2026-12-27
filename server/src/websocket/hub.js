@@ -53,8 +53,16 @@ export function attachWebSocketServer({
       else if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(event));
     }
   };
+  const onChat = (event) => {
+    for (const [socket, state] of clients) {
+      if (state.matchId !== event.matchId) continue;
+      if (state.replaying) state.pendingMessages.push(event);
+      else if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(event));
+    }
+  };
   eventEmitter.on('ball', onBall);
   eventEmitter.on('leaderboard', onLeaderboard);
+  eventEmitter.on('chat', onChat);
 
   wss.on('connection', (socket, state) => {
     clients.set(socket, state);
@@ -127,6 +135,7 @@ export function attachWebSocketServer({
       server.off('upgrade', onUpgrade);
       eventEmitter.off('ball', onBall);
       eventEmitter.off('leaderboard', onLeaderboard);
+      eventEmitter.off('chat', onChat);
       for (const socket of clients.keys()) socket.close(1001, 'Server shutting down');
       clients.clear();
       wss.close();

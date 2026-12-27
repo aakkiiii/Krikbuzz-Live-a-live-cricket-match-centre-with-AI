@@ -30,6 +30,7 @@ export function useLiveMatch(matchId = 'demo') {
   const [match, setMatch] = useState(null);
   const [balls, setBalls] = useState([]);
   const [leaderboard, setLeaderboard] = useState([]);
+  const [chatMessages, setChatMessages] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [connection, setConnection] = useState('connecting');
@@ -87,6 +88,13 @@ export function useLiveMatch(matchId = 'demo') {
           }
           if (message.type === 'leaderboard' && message.matchId === matchId) {
             setLeaderboard(message.leaderboard ?? []);
+          }
+          if (message.type === 'chat' && message.matchId === matchId && message.message?.id) {
+            setChatMessages((previous) => {
+              const byId = new Map(previous.map((item) => [item.id, item]));
+              byId.set(message.message.id, message.message);
+              return [...byId.values()].slice(-50);
+            });
           }
           if (message.type === 'error') setError(message.error || 'Live feed encountered an error.');
         } catch {
@@ -155,6 +163,7 @@ export function useLiveMatch(matchId = 'demo') {
     match,
     balls: currentBalls,
     leaderboard,
+    chatMessages,
     scoreboard,
     loading,
     error,
