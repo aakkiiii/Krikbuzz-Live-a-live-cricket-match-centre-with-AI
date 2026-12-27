@@ -55,6 +55,8 @@ The frontend and backend remain separate npm workspaces and deploy independently
 
 WebSocket endpoint: `/ws?matchId=demo&since=0`.
 
+WebSocket clients enter replay mode before the ball history query starts. New ball events are buffered during replay, then emitted in sequence order after stored balls; this prevents a reconnect gap between history retrieval and live subscription.
+
 Authentication payloads are `{ email, password, name }` for signup and `{ email, password }` for login. Both successful calls return `{ token, user }`; clients send `Authorization: Bearer <token>` for protected operations. Public signup always assigns the `fan` role.
 
 The remaining payload shapes are `{ innings, over, bucket }` for predictions (`bucket` is `0-5`, `6-10`, or `11+`), `{ text }` for chat, and `{ question }` for Ask the Match. Ask responses use `{ answer }`. Ball history uses `{ balls }`; health returns `{ status: "ok" }`. WebSocket ball events use `{ type: "ball", seq, ... }` with increasing integer sequence values.

@@ -22,6 +22,6 @@ Each development server runs in its own terminal. Environment variables and serv
 
 ## Delivery status
 
-Phase 1 (architecture and project setup) is in progress. See [the implementation plan](docs/implementation-plan.md) and [architecture](docs/architecture.md).
+Phases 1–4 are implemented. See [the implementation plan](docs/implementation-plan.md) and [architecture](docs/architecture.md).
 
 The hackathon specification referenced for exact endpoint payloads was not present in the initial workspace. Its request and response examples are needed before API implementation so the contract is followed exactly.

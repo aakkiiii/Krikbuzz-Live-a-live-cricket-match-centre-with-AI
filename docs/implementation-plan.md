@@ -38,11 +38,17 @@
 - Added an automatic indefinitely running demo simulator with a 2.5 second target tick interval.
 - Added tests for scoreboard math, API replay ordering, role enforcement, sequence allocation, and simulator persistence.
 
-## Phase 4 — WebSocket and replay
+## Phase 4 — WebSocket and replay (complete)
 
 - Add the `ws` server at `/ws` and match-scoped subscriptions.
 - Replay `seq > since` in ascending order before live delivery.
 - Broadcast only after persistence and cover reconnect/replay ordering with integration tests.
+
+### Phase 4 progress
+
+- Added a `/ws` upgrade handler with match and sequence validation.
+- Added ordered history replay followed by buffered live delivery.
+- Added real WebSocket integration tests for replay/live ordering, reconnect catch-up, and match isolation.
 
 ## Phase 5 — Frontend live match interface
 
